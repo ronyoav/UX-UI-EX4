@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFFFF">
+<title>שירן · קביעת תור והגעה למרפאה · פרוטוטייפ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{
+  --blue:#2563EB; --ink:#17359A; --text:#24324D; --muted:#56657F; --tint:#EAF3FE; --line:#DCE4F0;
+  --bg:#F4F7FC; --card:#FFFFFF; --ok:#0F6B49; --ok-bg:#E2F4EC; --warn:#704400; --warn-bg:#FFF1D6;
+  --bad:#B42318; --shadow:0 1px 6px rgba(20,45,110,.12);
+  --fd:"Rubik","Segoe UI",Arial,sans-serif; --fb:"Assistant","Segoe UI",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{background:#DCE3EE;font-family:var(--fb);color:var(--text);direction:rtl;font-size:15px;line-height:1.45}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3,p,figure{margin:0}
+ul,ol{margin:0}
+
+.ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* stage + device frame (desktop preview); on a phone the screen fills the viewport */
+.stage{min-height:100vh;display:flex;gap:44px;align-items:center;justify-content:center;padding:20px}
+.device-wrap{flex:none;direction:ltr;width:calc(414px*var(--s,1));height:calc(868px*var(--s,1))}
+.device{width:414px;height:868px;padding:12px;border-radius:62px;background:#0E1116;box-shadow:0 0 0 2px #3A4150,0 30px 60px rgba(15,30,60,.35);transform:scale(var(--s,1));transform-origin:0 0}
+.screen{direction:rtl;position:relative;width:390px;height:844px;border-radius:50px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;isolation:isolate}
+.sb{direction:ltr;position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:4px 30px 0 40px;font:600 16px/1 -apple-system,"Segoe UI",Arial,sans-serif;color:#000;background:#fff}
+.island{position:absolute;left:50%;top:11px;transform:translateX(-50%);width:122px;height:35px;border-radius:20px;background:#000}
+.sb-ic{display:flex;gap:6px;align-items:center}
+.sb-ic svg{height:12px}
+.view{flex:1;overflow-y:auto;overflow-x:hidden;position:relative;scrollbar-width:none}
+.view::-webkit-scrollbar{display:none}
+.tabbar{flex:none;display:flex;justify-content:space-around;background:#fff;border-top:1px solid var(--line);padding:7px 2px 24px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;color:var(--muted);min-width:66px}
+.tab .ic{width:24px;height:24px}
+.tab.on{color:var(--blue);font-weight:700}
+
+/* shared building blocks */
+.pad{padding:14px 16px 26px;display:flex;flex-direction:column;gap:14px}
+.top{position:sticky;top:0;z-index:5;background:#fff;display:flex;align-items:center;gap:6px;padding:6px 8px 8px;border-bottom:1px solid var(--line)}
+.top .tt{flex:1;text-align:center;min-width:0}
+.top h1{font:700 18px var(--fd);color:var(--ink)}
+.iconbtn{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;color:var(--ink);flex:none}
+.iconbtn .ic{width:24px;height:24px}
+.iconbtn:active{background:var(--tint)}
+.sec{display:flex;justify-content:space-between;align-items:baseline;font:700 17px var(--fd);color:var(--ink);margin-top:4px}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.card h3{font:700 18px var(--fd);color:var(--ink)}
+.meta{font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.meta .ic{width:16px;height:16px}
+.center{justify-content:center;text-align:center}
+.grow{flex:1;min-width:0}
+.link{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px;align-self:flex-start;padding:2px 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:25px;background:var(--blue);color:#fff;font-weight:700;font-size:16px;padding:0 18px;width:100%;text-align:center}
+.btn:active{filter:brightness(.92)}
+.btn.ghost{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.btn.danger{background:#fff;color:var(--bad);border:1.5px solid #EBB8B2}
+.btn.red{background:var(--bad)}
+.btn.sm{min-height:42px;font-size:15px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note{border-radius:12px;padding:10px 12px;font-size:14.5px;display:flex;gap:8px;align-items:flex-start}
+.note .ic{margin-top:1px}
+.note.info{background:var(--tint);color:var(--ink)}
+.note.warn{background:var(--warn-bg);color:var(--warn)}
+.note.ok{background:var(--ok-bg);color:var(--ok);font-weight:600}
+.badge{font-size:12px;font-weight:700;background:var(--ok-bg);color:var(--ok);border-radius:10px;padding:2px 8px;white-space:nowrap;flex:none}
+.docrow{display:flex;gap:12px;align-items:flex-start}
+.docrow .sub{font-size:14px;color:var(--muted)}
+.av{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font:700 15px var(--fd);flex:none}
+.slots{display:flex;flex-wrap:wrap;gap:8px}
+.slot{border:1.5px solid var(--blue);color:var(--blue);border-radius:20px;padding:7px 12px;font-weight:700;font-size:14.5px;display:inline-flex;align-items:center;gap:5px;background:#fff}
+.slot:active{background:var(--tint)}
+.slot .ic{width:16px;height:16px}
+
+/* home */
+.home-h{background:#fff;padding:8px 18px 12px;display:flex;justify-content:space-between;align-items:center}
+.hi{font:700 23px var(--fd);color:var(--ink)}
+.qa{background:#fff;display:flex;justify-content:space-between;padding:2px 12px 16px;border-bottom:1px solid var(--line)}
+.qa button{display:flex;flex-direction:column;align-items:center;gap:6px;width:80px;font-size:13px;line-height:1.25;color:var(--ink);text-align:center}
+.qa .c{width:54px;height:54px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center}
+.qa .c .ic{width:25px;height:25px}
+.searchbar{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:26px;padding:13px 16px;color:var(--muted);box-shadow:var(--shadow);font-size:15.5px}
+.slotbig{display:flex;flex-direction:column;gap:1px;border:1.5px solid var(--line);border-radius:14px;padding:10px 14px;text-align:right;background:#fff}
+.slotbig.first{border-color:var(--blue);background:var(--tint)}
+.slotbig .k{font-size:12.5px;font-weight:700;color:var(--blue)}
+.slotbig b{font:700 17px var(--fd);color:var(--ink)}
+.slotbig span{font-size:14px}
+.rangeline{font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
+.rangeline .link{font-size:14px}
+.empty-appt{background:var(--tint);border-radius:16px;padding:14px 16px;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.appt{display:flex;gap:14px;align-items:center;background:#fff;border-radius:16px;box-shadow:var(--shadow);padding:12px 14px;text-align:right;width:100%}
+.appt b{color:var(--ink);font-size:16px}
+.datebox{width:58px;flex:none;border-radius:12px;background:var(--tint);color:var(--ink);text-align:center;padding:6px 0;line-height:1.2;display:flex;flex-direction:column}
+.datebox b{font:700 20px var(--fd)}
+.datebox span{font-size:12.5px}
+.today-banner{background:var(--ink);color:#fff;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.today-banner .t1{font-size:13.5px;opacity:.85;font-weight:600}
+.today-banner .t2{font:700 21px var(--fd)}
+.today-banner .btn{background:#fff;color:var(--ink);margin-top:6px}
+
+/* search */
+.search-wrap{position:relative;padding:12px 16px 4px;background:#fff}
+.field{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:26px;background:var(--tint);padding:0 14px;min-height:50px;color:var(--muted)}
+.field:focus-within{border-color:var(--blue);background:#fff}
+.field input{flex:1;border:0;background:transparent;outline:0;font-size:16.5px;min-width:0;color:var(--text);padding:0}
+.field input::-webkit-search-cancel-button{display:none}
+.field input:placeholder-shown + .clear{display:none}
+.clear{width:30px;height:30px;display:grid;place-items:center;border-radius:50%;color:var(--muted)}
+.ac{position:absolute;left:16px;right:16px;top:66px;background:#fff;border-radius:14px;box-shadow:0 10px 30px rgba(20,45,110,.24);z-index:10;overflow:hidden;display:none;max-height:430px;overflow-y:auto}
+.ac.show{display:block}
+.ac button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:12px 14px;border-bottom:1px solid var(--line);text-align:right;font-size:15.5px;color:var(--ink)}
+.ac button:last-child{border-bottom:0}
+.ac small{color:var(--muted);font-size:13px}
+.ac .none{padding:14px;color:var(--muted);font-size:14.5px}
+.mark{background:#FFF1B8;border-radius:3px}
+.filters{background:#fff;padding:8px 16px 12px;display:flex;flex-direction:column;gap:9px;border-bottom:1px solid var(--line)}
+.frow{display:flex;align-items:center;gap:8px;font-size:14.5px;color:var(--muted)}
+.frow .ic{width:17px;height:17px}
+.select{border:1px solid var(--line);border-radius:18px;padding:5px 12px;font-weight:700;color:var(--ink);background:#fff}
+.chips{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);border-radius:18px;padding:6px 14px;font-size:14.5px;color:var(--ink);background:#fff;white-space:nowrap}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.sortrow{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+.seg{display:flex;background:#E4EAF3;border-radius:10px;padding:3px;flex:none}
+.seg button{padding:5px 10px;border-radius:8px;font-size:13.5px;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--ink);font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+.docfilter{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--ink);background:var(--tint);border-radius:12px;padding:8px 12px}
+.hiddenbox{background:#fff;border:1.5px dashed #C9D3E2;border-radius:14px;padding:12px 14px;font-size:14.5px;display:flex;flex-direction:column;gap:10px}
+.hiddenbox > button{display:flex;gap:8px;align-items:flex-start;text-align:right;color:var(--text)}
+.hiddenbox u{color:var(--blue);font-weight:700}
+.hiddenbox ul{list-style:none;padding:0;display:flex;flex-direction:column;gap:8px}
+.hiddenbox li{border-top:1px solid var(--line);padding-top:8px}
+.listbtn{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 2px;border-bottom:1px solid var(--line);width:100%;font-size:16px;color:var(--ink);text-align:right}
+.listbtn .ic{color:var(--muted);width:18px;height:18px}
+.tag{font-size:12px;font-weight:700;border-radius:10px;padding:2px 8px;background:var(--warn-bg);color:var(--warn);white-space:nowrap}
+
+/* bottom sheet */
+.scrim{position:absolute;inset:0;background:rgba(10,20,45,.42);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.show{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:24px 24px 0 0;padding:8px 18px 30px;z-index:21;transform:translateY(105%);transition:transform .26s ease;max-height:90%;overflow:auto;display:flex;flex-direction:column;gap:14px}
+.sheet.show{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:#D5DCE6;margin:0 auto 2px;flex:none}
+.sheet h2{font:700 21px var(--fd);color:var(--ink)}
+.kv{display:flex;flex-direction:column;gap:10px;font-size:15.5px}
+.kv > div{display:flex;gap:10px;align-items:flex-start}
+.kv .ic{color:var(--blue);margin-top:2px}
+.checks{list-style:none;padding:12px 14px;background:var(--ok-bg);border-radius:12px;display:flex;flex-direction:column;gap:6px;color:var(--ok);font-weight:600;font-size:15px}
+.checks li{display:flex;gap:8px;align-items:center}
+.checks .ic{width:18px;height:18px}
+
+/* appointment card */
+.okbar{background:var(--ok-bg);color:var(--ok);font-weight:700;display:flex;gap:8px;align-items:center;padding:11px 14px;border-radius:12px}
+.hero{background:var(--ink);color:#fff;border-radius:18px;padding:16px;display:flex;gap:14px;align-items:center}
+.hero .datebox{background:rgba(255,255,255,.14);color:#fff;width:64px}
+.hero .when{font:700 23px var(--fd)}
+.hero .hsub{opacity:.85;font-size:14px}
+.arr .r{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.arr .r:last-child{border:0;padding-bottom:0}
+.arr .r b{display:block;color:var(--ink);font-size:13px}
+.arr .ic{color:var(--blue);margin-top:3px}
+.illu{border-radius:12px;background:var(--tint);overflow:hidden}
+.illu svg{display:block;width:100%;height:auto}
+.illu figcaption{font-size:13px;color:var(--muted);padding:6px 10px}
+
+/* route */
+.prog{display:flex;flex-direction:column;gap:6px}
+.bar{height:7px;background:#DDE6F3;border-radius:4px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--blue);border-radius:4px;transition:width .3s}
+.steps{list-style:none;padding:0;display:flex;flex-direction:column;gap:10px}
+.st{display:flex;gap:12px;align-items:flex-start}
+.st .n{width:30px;height:30px;border-radius:50%;border:2px solid #C9D3E2;display:grid;place-items:center;font-weight:700;color:var(--muted);flex:none;font-size:14px;background:#fff}
+.st .n .ic{width:16px;height:16px;stroke-width:2.6}
+.st.done{padding:0 6px}
+.st.done .n{background:var(--ok);border-color:var(--ok);color:#fff}
+.st.done .st-t{color:var(--muted);padding-top:4px;text-align:right}
+.st.now{background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px 14px;border:2px solid var(--blue)}
+.st.now .n{background:var(--blue);border-color:var(--blue);color:#fff;width:36px;height:36px;font-size:17px}
+.st-b{display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
+.st.now h3{font:700 22px/1.25 var(--fd);color:var(--ink)}
+.st.now p{font-size:17px;line-height:1.5}
+.st.next{opacity:.6;padding:0 6px}
+.st.next .st-t{padding-top:4px}
+.bottombar{position:sticky;bottom:0;z-index:4;background:#fff;border-top:1px solid var(--line);padding:10px 16px 12px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.st.next .st-t{color:var(--ink);text-align:right;min-height:44px}
+.st.next{opacity:1;align-items:center}
+.st.next .st-t{padding-top:0!important}
+.st.next .st-t{opacity:.75}
+.lost{display:flex;align-items:center;justify-content:center;gap:8px;min-height:46px;border-radius:14px;background:var(--tint);color:var(--ink);font-weight:700;width:100%}
+.entry{display:flex;gap:10px;align-items:flex-start;font-size:17px;color:var(--ink);font-weight:700;line-height:1.4}
+.entry .ic{color:var(--blue);margin-top:2px}
+.entry small{display:block;font-weight:400;font-size:14.5px;color:var(--text)}
+.chip small{display:block;font-size:11.5px;font-weight:400;color:var(--muted)}
+.chip.on small{color:#fff}
+.chips.range .chip{flex:1;padding:5px 4px;text-align:center;line-height:1.25}
+.rangeline .tap{min-height:44px;display:inline-flex;align-items:center;border:1.5px solid var(--blue);border-radius:22px;padding:0 16px;color:var(--blue);font-weight:700}
+.rangeline{align-items:center!important}
+
+/* system notification + toast */
+.notif{position:absolute;top:56px;left:10px;right:10px;z-index:30;background:rgba(246,247,250,.97);border-radius:22px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.28);transform:translateY(-320px);visibility:hidden;transition:transform .38s cubic-bezier(.2,.9,.3,1.15),visibility 0s .38s;font-size:14.5px;line-height:1.4;text-align:right;color:#111;width:auto}
+.notif.show{transform:none;visibility:visible;transition:transform .38s cubic-bezier(.2,.9,.3,1.15)}
+.notif .nh{display:flex;justify-content:space-between;font-size:12.5px;color:#666;margin-bottom:3px}
+.notif b{display:block}
+.toast{position:absolute;bottom:104px;left:50%;transform:translate(-50%,16px);background:#1E2A44;color:#fff;padding:11px 16px;border-radius:12px;font-size:14.5px;opacity:0;transition:opacity .2s,transform .2s;z-index:40;pointer-events:none;width:max-content;max-width:340px;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* side panel for the prototype (not part of the app) */
+.panel{width:350px;background:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:11px;box-shadow:0 10px 30px rgba(15,30,60,.12);max-height:calc(868px*var(--s,1));overflow:auto;font-size:14.5px}
+.panel .eyebrow{font-size:12.5px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.panel h1{font:700 21px/1.3 var(--fd);color:var(--ink)}
+.panel h2{font:700 15px var(--fd);color:var(--ink);margin-top:8px}
+.panel p{color:var(--muted)}
+.pbtn{border:1px solid var(--line);border-radius:10px;padding:9px 12px;text-align:right;width:100%;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
+.pbtn small{color:var(--muted);font-weight:400}
+.pbtn.on{border-color:var(--blue);background:var(--tint)}
+.pbtn.main{background:var(--blue);border-color:var(--blue);color:#fff;padding:12px 14px;font-size:15.5px;font-weight:700;align-items:center}
+.panel>*{flex-shrink:0}
+.pbtn.main small{color:#DCE7FF}
+.panel .keys{font-size:13px;background:var(--tint);border-radius:8px;padding:8px 10px;color:var(--ink)}
+.panel kbd{font:700 12px Consolas,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+.panel li .note{display:block;font-size:12.5px;color:var(--muted);margin-top:2px}
+.panel li .note button{color:var(--blue);font-weight:700;text-decoration:underline}
+.panel ol{padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.src{border-collapse:collapse;font-size:13px;width:100%}
+.src td{border-top:1px solid var(--line);padding:5px 4px;vertical-align:top}
+.src td:last-child{color:var(--muted);white-space:nowrap}
+.panel-close{display:none}
+.panel-fab{display:none;position:fixed;bottom:96px;left:10px;z-index:60;width:38px;height:38px;border-radius:50%;background:rgba(23,53,154,.82);color:#fff;place-items:center;opacity:.35}
+
+@media (max-width:540px){
+  body{background:var(--bg)}
+  .stage{padding:0;display:block;min-height:0}
+  .device-wrap{width:100vw;height:100vh;height:100dvh}
+  .device{width:100%;height:100%;padding:0;border-radius:0;box-shadow:none;transform:none}
+  .screen{width:100%;height:100%;border-radius:0;padding-top:env(safe-area-inset-top)}
+  .sb{display:none}
+  .tabbar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+  .notif{top:calc(8px + env(safe-area-inset-top))}
+  .panel{display:none;position:fixed;inset:0;z-index:70;border-radius:0;max-height:none;width:auto}
+  .panel.open{display:flex}
+  .panel-close{display:flex}
+  .panel-fab{display:grid}
+}
+body.shot{background:var(--bg)}
+.shot .panel,.shot .panel-fab{display:none!important}
+.shot .stage{padding:0;display:block;min-height:0;direction:ltr}
+.shot .device-wrap{width:390px;height:844px}
+.shot .device{padding:0;border-radius:0;box-shadow:none;transform:none;width:390px;height:844px}
+.shot .screen{border-radius:0}
+
+/* full-screen mode for user tests: only the phone, as large as the display allows */
+body.full{background:#1B2230}
+.full .panel{display:none}
+.full .stage{padding:0;min-height:100vh}
+@media (min-width:541px){.full .panel-fab{display:none}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <aside class="panel" id="panel" aria-label="לוח בקרה של הפרוטוטייפ">
+    <button class="pbtn panel-close" data-a="panel">סגירת הלוח ✕</button>
+    <span class="eyebrow">מטלה 4 · גרסה סופית</span>
+    <h1>שירן: קביעת תור והגעה למרפאה</h1>
+    <p>קונספט ב, "התור הבא שלך". המסך בגודל iPhone 15 (390×844), הטלפון של שירן. שמות הרופאים בדויים.</p>
+    <button class="pbtn main" data-a="full">⛶ מסך מלא לבדיקת משתמשים <small>מקש F</small></button>
+    <p class="keys">במסך מלא לוח ההדמיה מוסתר, והמנחה מפעיל/ה את ההדמיות מהמקלדת: <kbd>D</kbd> יום הביקור · <kbd>S</kbd> SMS תזכורת · <kbd>F</kbd> או <kbd>Esc</kbd> יציאה.</p>
+    <h2>הדמיית זמן</h2>
+    <button class="pbtn" data-a="toEve" data-time="0">ערב לפני <small>ד׳ 2.12 · 20:10</small></button>
+    <button class="pbtn" data-a="toDay" data-time="1">יום הביקור <small>ה׳ 3.12 · 17:04</small></button>
+    <button class="pbtn" data-a="sms">שליחת SMS תזכורת <small>לתור הקרוב</small></button>
+    <button class="pbtn" data-a="reset">איפוס הפרוטוטייפ</button>
+    <h2>תרחישים לבדיקת שימושיות</h2>
+    <ol>
+      <li><b>רגיל.</b> קיבלת הפניה לאף אוזן גרון. קבעי תור קרוב לבית, ובררי איך מגיעים אליו.</li>
+      <li><b>מאתגר.</b> חפשי קרדיולוג עד 5 ק"מ מהבית. אחר כך, ביום הביקור אצל רופאת המשפחה, מעלית B לא עובדת.
+        <span class="note">בין שני החלקים: <button data-a="toDay">יום הביקור</button> או <kbd>D</kbd>. השעון זז ל-17:04 ביום ה׳.</span></li>
+    </ol>
+    <h2>מה השתנה מאז מטלה 3</h2>
+    <table class="src">
+      <tr><td>"איך מגיעים" בראש הכרטיס, "הדרך לתור" ראשית ו-Waze משני</td><td>U-P1-5 · U-P2-5</td></tr>
+      <tr><td>זמן נסיעה ליד כל מרחק</td><td>U-P2-3 · N-S5</td></tr>
+      <tr><td>אזהרה על תור כפול או חופף</td><td>N-S1</td></tr>
+      <tr><td>"איזה תור לשנות?" כשיש כמה</td><td>N-S2</td></tr>
+      <tr><td>הגדרת מרחק אחת לכל המסכים</td><td>N-S3</td></tr>
+      <tr><td>כל צעד בדרך לחיץ</td><td>N-S4</td></tr>
+      <tr><td>"לא מוצאת את הדרך?"</td><td>N-S6</td></tr>
+      <tr><td>ביטול התור הקודם נשאר כתוב בכרטיס</td><td>N-S7</td></tr>
+    </table>
+    <h2>על מה המסכים נשענים</h2>
+    <table class="src">
+      <tr><td>תורים פנויים בהפניה במסך הבית</td><td>ת1 · 10:54 · 06:18</td></tr>
+      <tr><td>חיפוש מסונן ו"למה?" לרופאים שהוסתרו</td><td>ת1 · 01:19 · 15:06</td></tr>
+      <tr><td>תור שנתפס בלי איפוס החיפוש</td><td>ת1 · 15:40</td></tr>
+      <tr><td>רופאת המשפחה גלויה במסך הבית</td><td>16:04 · 19:45</td></tr>
+      <tr><td>כרטיס תור עם קומה, כניסה ונגישות</td><td>ת2 · 08:03 · 11:41</td></tr>
+      <tr><td>הדרך לתור, צעד אחד בכל פעם</td><td>ת2 · 02:29 · 08:45</td></tr>
+      <tr><td>התקשרות ישירה למרפאה</td><td>ת3 · 11:20 · 21:22</td></tr>
+    </table>
+  </aside>
+  <div class="device-wrap" id="deviceWrap">
+    <div class="device">
+      <div class="screen" id="screen">
+        <div class="sb" aria-hidden="true"><span id="clock">20:10</span><span class="island"></span><span class="sb-ic">
+          <svg viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg viewBox="0 0 16 12"><path d="M8 11.5l2.4-2.6a3.4 3.4 0 0 0-4.8 0zM3.6 6.9a6.3 6.3 0 0 1 8.8 0l1.5-1.6a8.5 8.5 0 0 0-11.8 0zM.5 3.6a10.7 10.7 0 0 1 15 0L16 3a11.6 11.6 0 0 0-16 0z"/></svg>
+          <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="23" height="11" rx="3" fill="none" stroke="#000" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="1.6"/><rect x="24.5" y="4" width="1.6" height="4" rx=".8" opacity=".4"/></svg>
+        </span></div>
+        <main class="view" id="view"></main>
+        <nav class="tabbar" id="tabbar" aria-label="ניווט ראשי"></nav>
+        <button class="notif" id="notif" data-a="notifOpen"></button>
+        <div class="scrim" id="scrim" data-a="closeSheet"></div>
+        <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<button class="panel-fab" data-a="panel" aria-label="לוח הבקרה של הפרוטוטייפ">⚙</button>
+
+<script>
+const IC={
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  folder:'<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>',
+  grid:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  search:'<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+  back:'<path d="M9 5l7 7-7 7"/>',
+  chevL:'<path d="M15 6l-6 6 6 6"/>',
+  bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/><path d="M9 10.5h.01M12 10.5h.01M15 10.5h.01"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/>',
+  flask:'<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/>',
+  pin:'<path d="M12 21s-7-6.4-7-11.5a7 7 0 0 1 14 0C19 14.6 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  video:'<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/>',
+  nav:'<path d="M3 11l18-8-8 18-2-8z"/>',
+  cal:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>',
+  share:'<circle cx="18" cy="5.5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="18.5" r="2.5"/><path d="M8.2 10.8l7.6-4.1M8.2 13.2l7.6 4.1"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1z"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.8v.01"/>',
+  doc:'<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  door:'<path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17M4 21h16"/><path d="M14.5 12.5v.01"/>',
+  elev:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 9.5l3-3 3 3M9 14.5l3 3 3-3"/>',
+  access:'<circle cx="13" cy="4.5" r="1.8"/><path d="M12.5 8v5.5h4.5l2 5.5M12.5 10.5h4"/><path d="M9.5 10.5a5.5 5.5 0 1 0 6.3 8"/>',
+  bus:'<rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 11h14M8 21v-3M16 21v-3M8.5 14.5h.01M15.5 14.5h.01"/>',
+  ticket:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>'
+};
+const ic=(n,c='')=>`<svg class="ic ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const $=s=>document.querySelector(s);
+
+/* ---------- time: the prototype lives on Wed 2.12.2026 evening, or the visit day Thu 3.12 ---------- */
+const BASE=new Date(2026,11,2);
+const DAYS=['א׳','ב׳','ג׳','ד׳','ה׳','ו׳','ש׳'];
+const dateOf=d=>{const x=new Date(BASE);x.setDate(x.getDate()+d);return x};
+const dayName=d=>DAYS[dateOf(d).getDay()];
+const dm=d=>{const x=dateOf(d);return x.getDate()+'.'+(x.getMonth()+1)};
+const toMin=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+const nowMin=()=>S.day===0?20*60+10:17*60+4;
+function dayLabel(d){const r=d-S.day;if(r===0)return 'היום';if(r===1)return 'מחר';return `יום ${dayName(d)} ${dm(d)}`}
+function dayLong(d){const r=d-S.day,b=`יום ${dayName(d)} ${dm(d)}`;return r===0?'היום, '+b:r===1?'מחר, '+b:b}
+const isUp=s=>s.d>S.day||(s.d===S.day&&toMin(s.t)>nowMin());
+const cmpSlot=(a,b)=>a.d-b.d||toMin(a.t)-toMin(b.t);
+
+/* ---------- places ---------- */
+const BASES={home:{label:'הבית · יפו',lat:32.0395,lon:34.7560},work:{label:'העבודה · רמת החייל',lat:32.1103,lon:34.8403}};
+const CL={
+  jaffa:{name:'מכבי יפו',city:'יפו',lat:32.0505,lon:34.7605,addr:'שד׳ ירושלים 30, יפו (בתוך הקניון)',floor:3,
+    entrance:'מרחוב יפת, ליד הסופר. לא דרך הכניסה הראשית של הקניון',
+    elev:'מעלית B בלבד, מיד מימין לכניסה. מעליות הקניון לא עוצרות בקומה 3',
+    access:'מעלית B נגישה · שירותי נכים בקומה 3 · חניית נכים ברחוב יפת',
+    kiosk:'עמדת המספרים מול מעלית B',
+    travel:{txt:'כ-20 דק׳ בקו 10, עד תחנת "שד׳ ירושלים / יפת"',min:20},
+    alt:{
+      elev:{at:2,label:'המעלית לא עובדת',note:'עברנו לדרך חלופית: מעלית C מהחניון. הדיווח על מעלית B נשלח למזכירות.',
+        step:{t:'מעלית C לקומה 3',d:'יוצאים חזרה לרחוב יפת, 30 מטר שמאלה, ונכנסים לחניון. מעלית C נמצאת ליד הקופה האוטומטית, עוצרת בקומה 3 ונגישה לכיסא גלגלים'},
+        next:{t:'לוקחים מספר בעמדה',d:'ממעלית C פונים ימינה. העמדה בהמשך המסדרון, מול מעלית B. מעבירים כרטיס מגנטי או מקלידים תעודת זהות'}},
+      door:{at:1,label:'הכניסה סגורה או שאני לא מוצאת אותה',note:'עברנו לדרך חלופית: כניסה דרך החניון.',
+        step:{t:'נכנסים דרך החניון',d:'מהסופר ממשיכים 30 מטר שמאלה ברחוב יפת, עד הכניסה לחניון. משם עולים ברמפה לדלת של מעלית B'}}},
+    alert:{t:'המדרגות הנעות בקניון מושבתות היום. מעלית B פועלת ונגישה.',src:'עודכן היום ב-14:20 על ידי מזכירות המרפאה'},
+    route:d=>[
+      {t:'יוצאים מהבית',d:'קו 10 מהתחנה ברחוב יהודה הימית, כ-20 דקות, עד תחנת "שד׳ ירושלים / יפת"'},
+      {t:'נכנסים מרחוב יפת',d:'הכניסה למרפאה נמצאת ליד הסופר. לא נכנסים דרך הכניסה הראשית של הקניון',img:'entrance'},
+      {t:'מעלית B לקומה 3',d:'המעלית מיד מימין לכניסה. מעליות הקניון לא עוצרות בקומה 3',img:'floor'},
+      {t:'לוקחים מספר בעמדה',d:'העמדה מול מעלית B. מעבירים כרטיס מגנטי או מקלידים תעודת זהות'},
+      {t:`ממתינים ליד חדר ${d.room}`,d:`חדר ${d.room} בהמשך המסדרון. כשהמספר שלך מופיע על המסך מעל הדלת, נכנסים`,img:'floor'}]},
+  tlv:{name:'מכבי דיזנגוף',city:'תל אביב',lat:32.0805,lon:34.7742,addr:'דיזנגוף 156, תל אביב',floor:1,entrance:'כניסה ראשית מרחוב דיזנגוף, מול תחנת האוטובוס'},
+  batyam:{name:'מכבי בת ים',city:'בת ים',lat:32.0186,lon:34.7503,addr:'בלפור 70, בת ים',floor:2,entrance:'כניסה מרחוב בלפור, בין בית המרקחת לבנק'},
+  holon:{name:'מכבי חולון',city:'חולון',lat:32.0158,lon:34.7795,addr:'סוקולוב 32, חולון',floor:1},
+  givatayim:{name:'מכבי גבעתיים',city:'גבעתיים',lat:32.0715,lon:34.8105,addr:'כצנלסון 60, גבעתיים',floor:2},
+  rg:{name:'מכבי רמת גן',city:'רמת גן',lat:32.0833,lon:34.8136,addr:'ז׳בוטינסקי 35, רמת גן',floor:2,entrance:'כניסה ראשית מז׳בוטינסקי, ליד הבנק',elev:'מעליות בלובי, משמאל לכניסה',access:'כניסה ללא מדרגות · חניית נכים בחניון הבניין, קומה 1-'},
+  bb:{name:'מכבי בני ברק',city:'בני ברק',lat:32.0868,lon:34.8338,addr:'רבי עקיבא 90, בני ברק',floor:1},
+  rishon:{name:'מכבי ראשון לציון',city:'ראשון לציון',lat:31.9642,lon:34.8048,addr:'רוטשילד 40, ראשון לציון',floor:3},
+  pt:{name:'מכבי פתח תקווה',city:'פתח תקווה',lat:32.0889,lon:34.8864,addr:'ההגנה 12, פתח תקווה',floor:2},
+  herz:{name:'מכבי הרצליה',city:'הרצליה',lat:32.1663,lon:34.8434,addr:'סוקולוב 52, הרצליה',floor:1},
+  rehovot:{name:'מכבי רחובות',city:'רחובות',lat:31.8947,lon:34.8113,addr:'הרצל 160, רחובות',floor:2},
+  netanya:{name:'מכבי נתניה',city:'נתניה',lat:32.3215,lon:34.8532,addr:'הרצל 21, נתניה',floor:2},
+  jlm:{name:'מכבי ירושלים',city:'ירושלים',lat:31.7833,lon:35.2167,addr:'יפו 97, ירושלים',floor:4},
+  haifa:{name:'מכבי חיפה',city:'חיפה',lat:32.8008,lon:34.9897,addr:'הרצל 59, חיפה',floor:2},
+  b7:{name:'מכבי באר שבע',city:'באר שבע',lat:31.2518,lon:34.7913,addr:'רגר 2, באר שבע',floor:1}
+};
+for(const [id,c] of Object.entries(CL)){
+  c.id=id;
+  c.entrance??='כניסה ראשית מהרחוב, השלט של המרפאה מעל הדלת';
+  c.elev??=c.floor===0?'אין צורך במעלית':'מעלית בלובי, ליד הכניסה';
+  c.access??='כניסה ללא מדרגות · מעלית נגישה';
+  c.kiosk??='עמדת המספרים ליד המעלית';
+}
+function hav(a,b){const r=x=>x*Math.PI/180,dLa=r(b.lat-a.lat),dLo=r(b.lon-a.lon);const h=Math.sin(dLa/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dLo/2)**2;return 12742*Math.asin(Math.sqrt(h))}
+const km=(cid,base='home')=>Math.max(1,Math.round(hav(BASES[base],CL[cid])*1.25));
+const floorTxt=c=>c.floor===0?'קומת קרקע':'קומה '+c.floor;
+function travel(c){
+  if(c.travel)return c.travel;
+  const k=km(c.id);
+  if(k<=2)return {txt:`כ-${k*12} דק׳ הליכה`,min:k*12};
+  if(k<=14){const m=Math.round(12+k*2.2);return {txt:`כ-${m} דק׳ בתחבורה ציבורית`,min:m}}
+  const m=Math.round(12+k*.85);return {txt:`כ-${m} דק׳ נסיעה ברכב`,min:m};
+}
+
+function trip(cid,base='home'){
+  const c=CL[cid],k=km(cid,base);
+  if(base==='home'&&c.travel)return `כ-${c.travel.min} דק׳ באוטובוס`;
+  if(k<=2)return `כ-${k*12} דק׳ הליכה`;
+  return k<=14?`כ-${Math.round(12+k*2.2)} דק׳ באוטובוס`:`כ-${Math.round(12+k*.85)} דק׳ ברכב`;
+}
+const RANGES=[[5,'עד כ-25 דק׳'],[15,'עד כ-45 דק׳'],[30,'כ-40 דק׳ ברכב'],[999,'']];
+const rangeChips=(on,a)=>`<div class="chips range" role="group" aria-label="מרחק">${RANGES.map(([v,t])=>`<button class="chip ${on===v?'on':''}" aria-pressed="${on===v}" data-a="${a}" data-v="${v}">${v>=999?'כל הארץ':v+' ק"מ'}${t?`<small>${t}</small>`:''}</button>`).join('')}</div>`;
+
+/* ---------- specialties + doctors ---------- */
+const SPECS=[
+  ['fam','רופא/ת משפחה','משפחה רופא משפחה רפואה כללית'],['ent','אף אוזן גרון','אאג אוזניים אוזן אף גרון'],
+  ['derm','עור ומין','עור דרמטולוגיה שומות פריחה'],['eye','עיניים','עיניים עין ראייה'],
+  ['ortho','אורתופדיה','אורתופד עצמות גב ברך כתף'],['gyn','נשים','נשים גינקולוגיה גניקולוג'],
+  ['card','קרדיולוגיה','לב קרדיולוג'],['gastro','גסטרואנטרולוגיה','גסטרו קיבה מעיים עיכול'],
+  ['neuro','נוירולוגיה','נוירולוג עצבים כאבי ראש מיגרנה'],['uro','אורולוגיה','אורולוג שתן'],
+  ['endo','אנדוקרינולוגיה','סוכרת בלוטת התריס הורמונים'],['rheum','ראומטולוגיה','ראומטולוג מפרקים'],
+  ['lung','ריאות','ריאות נשימה אסתמה'],['allergy','אלרגיה ואימונולוגיה','אלרגיה אלרגולוג'],
+  ['psych','פסיכיאטריה','פסיכיאטר נפש חרדה'],['surg','כירורגיה כללית','כירורג ניתוח'],
+  ['diet','דיאטנית קלינית','דיאטנית תזונה דיאטה'],['physio','פיזיותרפיה','פיזיו שיקום'],
+  ['sport','רפואת ספורט','ספורט פציעה'],['hema','המטולוגיה','דם המטולוג'],
+  ['nephro','נפרולוגיה','כליות נפרולוג'],['pain','מרפאת כאב','כאב כרוני'],
+  ['vasc','כלי דם','ורידים עורקים'],['infect','מחלות זיהומיות','זיהום']
+].map(([id,name,kw])=>({id,name,kw}));
+const spec=id=>SPECS.find(s=>s.id===id);
+
+const DOCS=[];let sid=0;
+function mkDoc(specId,id,name,f,clinic,room,slots,hide=null,extra={}){
+  DOCS.push({id,spec:specId,name,f,clinic,room,hide,...extra,
+    slots:slots.map(([d,t,m,flag])=>({id:'s'+(++sid),d,t,m:m||'f',taken:flag==='taken',booked:false}))});
+}
+mkDoc('fam','levi','ד"ר נועה לוי',1,'jaffa',12,[[0,'21:15','r'],[1,'17:30'],[1,'18:10'],[4,'08:20'],[5,'12:40','r']],null,{mine:true});
+mkDoc('fam','shoshan','ד"ר אבי שושן',0,'jaffa',10,[[1,'09:00']],'fam');
+mkDoc('fam','golan','ד"ר רינה גולן',1,'batyam',3,[[1,'16:00']],'fam');
+mkDoc('fam','tal','ד"ר מיכאל טל',0,'tlv',7,[[4,'10:00']],'fam');
+mkDoc('fam','nachmani','ד"ר הדס נחמני',1,'holon',2,[[1,'08:00']],'new');
+mkDoc('ent','aviv','ד"ר רון אביב',0,'rg',4,[[1,'08:40'],[1,'09:20'],[6,'11:00']]);
+mkDoc('ent','mor','ד"ר שירה מור',1,'jaffa',8,[[5,'16:00'],[12,'16:20'],[13,'10:40']]);
+mkDoc('ent','berger','ד"ר איתן ברגר',0,'holon',3,[[4,'13:10','f','taken'],[11,'10:30'],[12,'14:50']]);
+mkDoc('ent','sagi','ד"ר מאיה שגיא',1,'tlv',6,[[4,'19:00','r'],[19,'17:40']]);
+mkDoc('ent','haddad','ד"ר עומר חדד',0,'bb',2,[[0,'21:00','r'],[1,'12:30','r'],[4,'18:40','r']]);
+mkDoc('ent','cohen','ד"ר ליאת כהן-צור',1,'rishon',5,[[6,'12:00'],[7,'08:20']]);
+mkDoc('ent','abu','ד"ר יוסף אבו-חמד',0,'jlm',9,[[1,'15:00'],[4,'10:20']]);
+mkDoc('ent','kogan','ד"ר אנה קוגן',1,'haifa',7,[[4,'09:00']]);
+mkDoc('ent','perez','ד"ר דוד פרץ',0,'batyam',1,[[1,'10:00']],'new');
+mkDoc('ent','alon','ד"ר נטע אלון',1,'givatayim',4,[[1,'11:20']],'new');
+mkDoc('ent','zaltsman','ד"ר אלכס זלצמן',0,'tlv',2,[[4,'08:00']],'kids');
+
+function rng(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const FN_F='מיכל תמר דנה הילה אורית רונית קרן שני גלית עדי ענבל סיגל לימור אסנת נגה רותם אפרת ליאור מורן רעות אביטל נעמה ורד נטלי סבטלנה מרינה רנא סמאח הודא אילנה דורית חגית יפעת טליה שרון ריקי גילה לאה'.split(' ');
+const FN_M='אריאל גיל עידו אסף ניר אלון רועי שחר דורון אמיר ערן יונתן נדב עמית אורי בועז אליעזר משה אחמד סאמר ויקטור ולדימיר דמיטרי חיים שמואל זיו תומר יובל גדעון עזרא ראובן יגאל מוחמד באסם פאדי קובי אבנר צבי מרדכי'.split(' ');
+const LN='גבאי אוחיון ביטון מזרחי פרידמן שפירא רוזנברג לנדאו קפלן וייס אשכנזי דהן עמר חזן נחום סלים חורי נסאר אבוטבול ברק שטרן הורוביץ גרינברג אדלר זילברמן יוסף קורן אלמוג שגב נבון הרשקוביץ וולך סויסה מלכה טולדנו רבינוביץ קליין ליבוביץ פלד אהרוני שמעוני ארד גורדון בלום קרמר עזרי נגר סעדה'.split(' ');
+const CW=[['jaffa',3],['tlv',3],['batyam',2],['holon',2],['givatayim',2],['rg',3],['bb',1],['rishon',2],['pt',2],['herz',1],['rehovot',1],['netanya',1],['jlm',1],['haifa',1],['b7',1]];
+const workday=d=>{while([5,6].includes(dateOf(d).getDay()))d++;return d};
+(function generate(){
+  const used=new Set(DOCS.map(d=>d.name));
+  SPECS.forEach((sp,i)=>{
+    if(sp.id==='fam'||sp.id==='ent')return;
+    const r=rng(1000+i*77),pick=a=>a[Math.floor(r()*a.length)];
+    const n=6+Math.floor(r()*3),nh=1+Math.floor(r()*2);
+    const remoteP={psych:.5,diet:.45,physio:0}[sp.id]??.15;
+    const title=['diet','physio'].includes(sp.id)?'':'ד"ר ';
+    for(let k=0;k<n+nh;k++){
+      const f=r()<.55;let name;
+      do{name=title+pick(f?FN_F:FN_M)+' '+pick(LN)}while(used.has(name));
+      used.add(name);
+      let tot=CW.reduce((a,x)=>a+x[1],0),v=r()*tot,clinic='jaffa';
+      for(const [c,w] of CW){if((v-=w)<0){clinic=c;break}}
+      const cnt=1+Math.floor(r()*3),slots=[];
+      let d=workday(1+Math.floor(Math.pow(r(),1.5)*45));
+      for(let j=0;j<cnt;j++){slots.push([d,hm(8*60+20*Math.floor(r()*35)),r()<remoteP?'r':'f']);d=workday(d+1+Math.floor(r()*6))}
+      mkDoc(sp.id,`g${i}_${k}`,name,f,clinic,1+Math.floor(r()*24),slots,k>=n?'new':null);
+    }
+  });
+})();
+const doc=id=>DOCS.find(d=>d.id===id);
+const freeSlots=d=>d.slots.filter(s=>!s.booked&&isUp(s)).sort(cmpSlot);
+function hideReason(d){
+  if(d.hide==='fam')return 'ד"ר נועה לוי היא רופאת המשפחה שלך ברבעון הזה';
+  if(d.hide==='kids')return (d.f?'מטפלת':'מטפל')+' בילדים עד גיל 18 בלבד';
+  return d.f?'לא מקבלת מטופלים חדשים':'לא מקבל מטופלים חדשים';
+}
+const AVC=[['#E3ECFF','#1D4FC4'],['#E2F4EC','#0F6B49'],['#FDEBDD','#8F4310'],['#F1E8FD','#6B3FB0'],['#E3F3F7','#1C6B7E']];
+function av(d){
+  const p=d.name.replace('ד"ר ','').split(' ');const ini=p[0][0]+(p.length>1?p[p.length-1][0]:'');
+  const [bg,fg]=AVC[[...d.name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length];
+  return `<span class="av" style="background:${bg};color:${fg}" aria-hidden="true">${ini}</span>`;
+}
+
+/* ---------- state ---------- */
+const S={day:0,stack:[{v:'home',p:{}}],appts:[],aid:0,homeRange:15,
+  q:{spec:null,doc:null,text:'',range:15,base:'home',mode:'f',sort:'early'},
+  showHidden:false,replacing:null,justBooked:null,replacedTxt:'',alt:{},late:{},route:{},pick:null};
+const cur=()=>S.stack[S.stack.length-1];
+const appt=id=>S.appts.find(a=>a.id===id);
+const upcoming=()=>S.appts.filter(isUp).sort(cmpSlot);
+const rangeTxt=v=>v>=999?'בכל הארץ':`עד ${v} ק"מ`;
+
+function search(q){
+  const shown=[],hidden=[];
+  for(const d of DOCS){
+    if(d.spec!==q.spec||(q.doc&&d.id!==q.doc))continue;
+    if(d.hide){hidden.push(d);continue}
+    const k=km(d.clinic,q.base);
+    const sl=freeSlots(d).filter(s=>(q.mode==='all'||s.m===q.mode)&&(s.m==='r'||q.doc||q.range>=999||k<=q.range));
+    if(sl.length)shown.push({d,k,slots:sl,remoteOnly:sl.every(s=>s.m==='r')});
+  }
+  if(q.sort==='close')shown.sort((a,b)=>a.remoteOnly-b.remoteOnly||a.k-b.k||cmpSlot(a.slots[0],b.slots[0]));
+  else shown.sort((a,b)=>cmpSlot(a.slots[0],b.slots[0]));
+  return {shown,hidden};
+}
+
+/* ---------- views ---------- */
+function topbar(title,end='',sub=''){
+  return `<header class="top"><button class="iconbtn" data-a="back" aria-label="חזרה">${ic('back')}</button><div class="tt"><h1>${title}</h1>${sub?`<div class="meta center">${sub}</div>`:''}</div>${end||'<span class="iconbtn" aria-hidden="true"></span>'}</header>`;
+}
+const slotBtn=(d,s)=>`<button class="slot" data-a="pick" data-doc="${d.id}" data-slot="${s.id}">${s.m==='r'?ic('video'):''}${dayLabel(s.d)} · ${s.t}</button>`;
+const qa=(icon,label,a)=>`<button data-a="${a}" data-v="${label}"><span class="c">${ic(icon)}</span>${label}</button>`;
+
+function vHome(){
+  const up=upcoming();
+  const today=up.find(a=>a.d===S.day&&a.m==='f');
+  let h=`<div class="home-h"><div class="hi">${S.day===0?'ערב טוב':'צהריים טובים'}, שירן</div><button class="iconbtn" data-a="soon" data-v="התראות" aria-label="התראות">${ic('bell')}</button></div>`;
+  h+=`<div class="qa">${qa('chat','שאלה לצ׳אט','soon')}${qa('plus','לזמן תורים','newSearch')}${qa('edit','לשנות או לבטל תור','manage')}${qa('flask','תוצאות בדיקות','soon')}</div><div class="pad">`;
+  if(today){
+    const d=doc(today.doc),c=CL[d.clinic];
+    h+=`<div class="today-banner"><span class="t1">התור שלך היום</span><span class="t2">${today.t} · ${d.name}</span><span>${c.name} · ${floorTxt(c)} · חדר ${d.room}</span><button class="btn" data-a="route" data-v="${today.id}">${ic('nav')} הדרך לתור, צעד אחר צעד</button></div>`;
+  }
+  h+=`<button class="searchbar" data-a="newSearch">${ic('search')}<span>חיפוש רופא, תחום או בדיקה</span></button>`;
+  h+=`<h2 class="sec">להמשך טיפול</h2>${refCard()}${famCard()}`;
+  h+=`<h2 class="sec">תורים עתידיים</h2>`;
+  h+=up.length?up.map(apptRow).join(''):`<div class="empty-appt"><b>אין לך תורים עתידיים</b><span class="meta">כשתקבעי תור, הוא יופיע כאן עם כל מה שצריך כדי להגיע</span></div>`;
+  return h+'</div>';
+}
+function refCard(){
+  let h=`<article class="card"><div class="meta">${ic('doc')} הפניה מד"ר נועה לוי · 14.11 · בתוקף עד 14.2.2027</div><h3>אף אוזן גרון</h3>`;
+  const booked=S.appts.find(a=>doc(a.doc).spec==='ent');
+  if(booked){const d=doc(booked.doc);return h+`<div class="note ok">${ic('check')}<span>${isUp(booked)?'נקבע תור':'היה לך תור'}: ${dayLabel(booked.d)} · ${booked.t} · ${d.name}</span></div><button class="link" data-a="openCard" data-v="${booked.id}">לכרטיס התור</button></article>`}
+  const res=search({spec:'ent',doc:null,range:S.homeRange,base:'home',mode:'f',sort:'early'}).shown;
+  const flat=res.flatMap(r=>r.slots.map(s=>({r,s})));
+  h+=`<div class="rangeline">תורים שפנויים לך · פרונטלי · ${rangeTxt(S.homeRange)} מהבית <button class="tap" data-a="homeRange">שינוי מרחק</button></div>`;
+  if(!flat.length)return h+`<div class="note warn">${ic('info')}<span>אין תורים פנויים ${rangeTxt(S.homeRange)}.</span></div><button class="btn sm" data-a="homeRangeSet" data-v="30">הרחבה ל-30 ק"מ</button></article>`;
+  const early=[...flat].sort((a,b)=>cmpSlot(a.s,b.s))[0];
+  const close=[...flat].sort((a,b)=>a.r.k-b.r.k||cmpSlot(a.s,b.s))[0];
+  const big=({r,s},k,first)=>`<button class="slotbig ${first?'first':''}" data-a="pick" data-doc="${r.d.id}" data-slot="${s.id}"><span class="k">${k}</span><b>${dayLabel(s.d)} · ${s.t}</b><span>${r.d.name} · ${CL[r.d.clinic].city}<br>${r.k} ק"מ · ${trip(r.d.clinic)}</span></button>`;
+  h+=big(early,'הכי מוקדם',true);
+  if(close.s!==early.s)h+=big(close,'הכי קרוב לבית',false);
+  return h+`<button class="link" data-a="searchSpec" data-v="ent">כל התורים לאף אוזן גרון (${res.length} רופאים)</button></article>`;
+}
+function famCard(){
+  const L=doc('levi'),c=CL[L.clinic];
+  const booked=upcoming().find(a=>a.doc==='levi');
+  let h=`<article class="card"><span class="meta">רופאת המשפחה שלך</span><div class="docrow">${av(L)}<div class="grow"><h3>${L.name}</h3><div class="sub">${c.name} · ${floorTxt(c)} · חדר ${L.room}</div></div></div>`;
+  if(booked)h+=`<div class="note ok">${ic('check')}<span>יש לך תור: ${dayLabel(booked.d)} · ${booked.t}</span></div><button class="link" data-a="openCard" data-v="${booked.id}">לכרטיס התור</button>`;
+  else h+=`<div class="slots">${freeSlots(L).slice(0,3).map(s=>slotBtn(L,s)).join('')}</div><button class="link" data-a="searchDoc" data-v="levi">כל התורים אצל ד"ר לוי</button>`;
+  return h+'</article>';
+}
+function apptRow(a){
+  const d=doc(a.doc),c=CL[d.clinic];
+  return `<button class="appt" data-a="openCard" data-v="${a.id}"><span class="datebox"><span>יום ${dayName(a.d)}</span><b>${dm(a.d)}</b><span>${a.t}</span></span><span class="grow"><b>${d.name}</b><br><span class="meta">${spec(d.spec).name} · ${a.m==='r'?'שיחת וידאו':c.name+' · '+floorTxt(c)}</span></span>${ic('chevL')}</button>`;
+}
+
+function vSearch(){
+  const q=S.q;
+  let h=topbar('זימון תור');
+  if(S.replacing){const a=appt(S.replacing);h+=`<div class="pad" style="padding-bottom:0"><div class="note info">${ic('info')}<span>בוחרים תור חדש במקום ${dayLabel(a.d)} · ${a.t} אצל ${doc(a.doc).name}. התור הקודם יבוטל רק אחרי שתקבעי חדש. <button class="link" data-a="cancelReplace">לא להחליף</button></span></div></div>`}
+  h+=`<div class="search-wrap"><label class="field">${ic('search')}<input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="תחום, שם רופא או בדיקה" aria-label="חיפוש תחום או רופא" value="${q.text.replace(/"/g,'&quot;')}"><button class="clear" data-a="clearQ" aria-label="ניקוי החיפוש">${ic('x')}</button></label><div class="ac" id="ac" role="listbox"></div></div>`;
+  if(!q.spec){
+    h+=`<div class="pad"><h2 class="sec">בשבילך</h2><div>
+      <button class="listbtn" data-a="setSpec" data-v="ent"><span>אף אוזן גרון</span><span class="tag">הפניה פתוחה</span></button>
+      <button class="listbtn" data-a="setDoc" data-v="levi"><span>רופאת המשפחה שלך · ד"ר נועה לוי</span>${ic('chevL')}</button></div>
+      <h2 class="sec">כל התחומים (${SPECS.length})</h2><div>${[...SPECS].sort((a,b)=>a.name.localeCompare(b.name,'he')).map(s=>`<button class="listbtn" data-a="setSpec" data-v="${s.id}"><span>${s.name}</span>${ic('chevL')}</button>`).join('')}</div></div>`;
+    return h;
+  }
+  const chip=(label,on,a,v)=>`<button class="chip ${on?'on':''}" aria-pressed="${on}" data-a="${a}" data-v="${v}">${label}</button>`;
+  h+='<div class="filters">';
+  if(q.doc)h+=`<div class="docfilter"><span>מוצגים רק התורים של ${doc(q.doc).name}</span><button class="link" data-a="clearDoc">כל הרופאים בתחום</button></div>`;
+  else h+=`<div class="frow">${ic('pin')}<span>ליד</span><button class="select" data-a="baseSheet">${BASES[q.base].label} ▾</button></div>
+    ${rangeChips(q.range,'setRange')}`;
+  h+=`<div class="chips" role="group" aria-label="סוג ביקור">${chip('פרונטלי',q.mode==='f','setMode','f')}${chip('שיחת וידאו',q.mode==='r','setMode','r')}${chip('הכל',q.mode==='all','setMode','all')}</div></div>`;
+  const {shown,hidden}=search(q);
+  h+='<div class="pad">';
+  if(!q.doc)h+=`<div class="sortrow"><span>מוצגים רק תורים שפנויים לך · ${shown.length===1?'רופא אחד':shown.length+' רופאים'}</span><div class="seg" role="group" aria-label="מיון"><button class="${q.sort==='early'?'on':''}" data-a="setSort" data-v="early">הכי מוקדם</button><button class="${q.sort==='close'?'on':''}" data-a="setSort" data-v="close">הכי קרוב</button></div></div>`;
+  if(q.spec==='ent'&&shown.length)h+=`<div class="note info">${ic('doc')}<span>ההפניה מד"ר לוי תקפה לכל הרופאים ברשימה ותצורף לתור אוטומטית</span></div>`;
+  if(q.doc&&hidden.length){
+    const d=hidden[0];
+    h+=`<article class="card"><div class="docrow">${av(d)}<div class="grow"><h3>${d.name}</h3><div class="sub">${spec(d.spec).name} · ${CL[d.clinic].city}</div></div></div><div class="note warn">${ic('info')}<span>${hideReason(d)}, ולכן אין אצלו/ה תורים שפנויים לך.</span></div>${d.hide==='fam'?`<button class="btn sm" data-a="setDoc" data-v="levi">לתורים אצל ד"ר נועה לוי</button>`:''}<button class="btn ghost sm" data-a="clearDoc">רופאים אחרים בתחום שפנויים לך</button></article>`;
+  }else if(!shown.length)h+=emptyState(q);
+  else h+=shown.map(resultCard).join('');
+  if(!q.doc&&hidden.length)h+=hiddenBox(hidden);
+  return h+'</div>';
+}
+function resultCard({d,k,slots,remoteOnly}){
+  const c=CL[d.clinic];
+  return `<article class="card"><div class="docrow">${av(d)}<div class="grow"><h3>${d.name}</h3><div class="sub">${spec(d.spec).name} · ${remoteOnly?'שיחת וידאו מהבית':c.name}</div>${remoteOnly?'':`<div class="meta">${ic('pin')} ${c.city} · ${k} ק"מ · ${trip(d.clinic,S.q.base)}</div>`}</div>${d.mine?'<span class="badge">הרופאה שלך</span>':''}</div><div class="slots">${slots.slice(0,4).map(s=>slotBtn(d,s)).join('')}${slots.length>4?`<span class="meta">ועוד ${slots.length-4}</span>`:''}</div></article>`;
+}
+function emptyState(q){
+  let h=`<article class="card"><h3>אין תורים ${q.mode==='r'?'בשיחת וידאו':q.mode==='f'?'פרונטליים':''} שפנויים לך ${q.mode==='r'?'':rangeTxt(q.range)}</h3><p class="meta">החיפוש נשמר. אפשר להרחיב אותו:</p>`;
+  const nr=[15,30,999].find(v=>v>q.range&&search({...q,range:v}).shown.length);
+  if(nr&&q.mode!=='r'){
+    const first=search({...q,range:nr,sort:'early'}).shown[0];
+    h+=`<button class="btn sm" data-a="setRange" data-v="${nr}">הרחבה ל${nr>=999?'כל הארץ':`-${nr} ק"מ`}</button><span class="meta">התור המוקדם ביותר שם: ${first.d.name}, ${CL[first.d.clinic].city} (${first.k} ק"מ, ${trip(first.d.clinic,q.base)}) · ${dayLabel(first.slots[0].d)}</span>`;
+  }
+  if(q.mode!=='r'&&search({...q,mode:'r'}).shown.length)h+=`<button class="btn ghost sm" data-a="setMode" data-v="r">${ic('video')} תורים בשיחת וידאו</button>`;
+  if(q.mode==='r')h+=`<button class="btn sm" data-a="setMode" data-v="f">תורים פרונטליים</button>`;
+  return h+'</article>';
+}
+function hiddenBox(hidden){
+  const n=hidden.length;
+  let h=`<div class="hiddenbox"><button data-a="toggleHidden" aria-expanded="${S.showHidden}">${ic('info')}<span>${n===1?'רופא אחד לא מוצג':n+' רופאים לא מוצגים'} כי ${n===1?'הוא לא זמין':'הם לא זמינים'} לך. <u>${S.showHidden?'הסתרה':'למה?'}</u></span></button>`;
+  if(S.showHidden){
+    h+=`<ul>${hidden.map(d=>`<li><b>${d.name}</b> · ${CL[d.clinic].city}<br><span class="meta">${hideReason(d)}</span></li>`).join('')}</ul>`;
+    if(hidden.some(d=>d.hide==='fam'))h+=`<button class="btn ghost sm" data-a="soon" data-v="החלפת רופא משפחה">בקשה להחלפת רופא/ת משפחה</button>`;
+  }
+  return h+'</div>';
+}
+
+function confirmHTML(){
+  const {d,s}=S.pick,c=CL[d.clinic];
+  const li=t=>`<li>${ic('check')}${t}</li>`;
+  let h=`<div class="grab"></div><h2>אישור התור</h2><div class="docrow">${av(d)}<div class="grow"><h3 style="font:700 18px var(--fd);color:var(--ink)">${d.name}</h3><div class="sub">${spec(d.spec).name}</div></div></div><div class="kv"><div>${ic('cal')}<span><b>${dayLong(s.d)}</b> · ${s.t}</span></div>`;
+  h+=s.m==='r'?`<div>${ic('video')}<span>שיחת וידאו מהבית. קישור יישלח ב-SMS עשר דקות לפני</span></div>`
+    :`<div>${ic('pin')}<span>${c.name} · ${c.addr}<br>${floorTxt(c)} · חדר ${d.room} · ${km(d.clinic)} ק"מ מהבית, ${trip(d.clinic)}</span></div>`;
+  h+=`</div><ul class="checks">${li('התור פנוי לך')}${li(d.f?'מקבלת מטופלים חדשים':'מקבל מטופלים חדשים')}${d.spec==='ent'?li('ההפניה מד"ר לוי תצורף לתור'):''}${d.mine?li('רופאת המשפחה שלך'):''}</ul>`;
+  if(S.replacing){const a=appt(S.replacing);h+=`<div class="note warn">${ic('info')}<span>התור הקודם (${dayLabel(a.d)} · ${a.t}) יבוטל אוטומטית</span></div>`}
+  if(!S.replacing){
+    const same=upcoming().find(a=>doc(a.doc).spec===d.spec),near=upcoming().find(a=>a!==same&&a.d===s.d&&Math.abs(toMin(a.t)-toMin(s.t))<45);
+    if(near)h+=`<div class="note warn">${ic('alert')}<span><b>יש לך תור קרוב מאוד בזמן:</b> ${dayLabel(near.d)} · ${near.t} · ${doc(near.doc).name}. ייתכן שלא תספיקי את שניהם.</span></div>`;
+    if(same)return h+`<div class="note warn">${ic('alert')}<span><b>כבר יש לך תור ל${spec(d.spec).name}:</b> ${dayLabel(same.d)} · ${same.t} · ${doc(same.doc).name}. להחליף אותו בתור הזה?</span></div><button class="btn" data-a="book" data-v="${same.id}">כן, להחליף את התור</button><button class="btn ghost" data-a="book">לקבוע תור נוסף</button><button class="link" style="align-self:center;padding:8px" data-a="closeSheet">חזרה</button>`;
+  }
+  return h+`<button class="btn" data-a="book">קביעת התור</button><button class="btn ghost" data-a="closeSheet">חזרה</button>`;
+}
+function takenHTML(){
+  const {d,s}=S.pick,alt=freeSlots(d).slice(0,3);
+  return `<div class="grab"></div><h2>התור הזה נתפס לפני רגע</h2><div class="note warn">${ic('alert')}<span>מטופל אחר קבע את ${dayLabel(s.d)} · ${s.t} אצל ${d.name} בזמן שבחרת. החיפוש שלך נשמר ואין צורך להתחיל מההתחלה.</span></div>${alt.length?`<span class="meta">התורים הבאים אצל ${d.name}:</span><div class="slots">${alt.map(x=>slotBtn(d,x)).join('')}</div>`:''}<button class="btn ghost" data-a="closeSheet">חזרה לכל התוצאות</button>`;
+}
+
+function vCard({id}){
+  const a=appt(id);if(!a)return vHome();
+  const d=doc(a.doc),c=CL[d.clinic],isToday=a.d===S.day;
+  let h=topbar('כרטיס תור',`<button class="iconbtn" data-a="soon" data-v="שיתוף" aria-label="שיתוף">${ic('share')}</button>`)+'<div class="pad">';
+  if(S.justBooked===id)h+=`<div class="okbar">${ic('check')}<span>התור נקבע. הפרטים נשלחו גם ב-SMS${S.replacedTxt?`<br>${S.replacedTxt}`:''}</span></div>`;
+  h+=`<div class="hero"><span class="datebox"><span>יום ${dayName(a.d)}</span><b>${dm(a.d)}</b></span><div><div class="when">${a.t}${a.m==='f'?` · חדר ${d.room}`:''}</div><div>${d.name}</div><div class="hsub">${spec(d.spec).name}${a.m==='r'?' · שיחת וידאו':''}</div></div></div>`;
+  if(a.m==='f'){
+    h+=`<section class="card"><h3>איך מגיעים</h3><div class="entry">${ic('door')}<span>${c.entrance.split('. ')[0]}<small>${c.elev.split(',')[0]} · ${floorTxt(c)} · חדר ${d.room}</small></span></div>
+      <button class="btn" data-a="route" data-v="${id}">הדרך לתור, צעד אחר צעד</button>
+      <button class="btn ghost sm" data-a="waze">${ic('nav')} ניווט ב-Waze עד הבניין</button></section>`;
+    if(isToday&&c.alert)h+=`<div class="note warn">${ic('alert')}<span><b>עדכון מהמרפאה:</b> ${c.alert.t}<br><small>${c.alert.src}</small></span></div>`;
+    const row=(i,k,v)=>`<div class="r">${ic(i)}<div><b>${k}</b>${v}</div></div>`;
+    h+=`<section class="card"><h3>כל פרטי ההגעה</h3><div class="arr">
+      ${row('pin','כתובת',`${c.name}, ${c.addr} · ${km(d.clinic)} ק"מ מהבית`)}
+      ${row('door','כניסה',c.entrance)}
+      ${row('elev',floorTxt(c),c.elev)}
+      ${row('access','נגישות',c.access)}
+      ${row('bus','מהבית',travel(c).txt)}</div>
+      <figure class="illu">${entranceSVG(c)}<figcaption>הכניסה למרפאה</figcaption></figure>
+      <figure class="illu">${floorSVG(c,d.room)}<figcaption>${floorTxt(c)}: מהמעלית לחדר ${d.room}</figcaption></figure>
+      <button class="btn ghost sm" data-a="addCal">${ic('cal')} הוספה ליומן</button></section>`;
+  }else{
+    h+=`<section class="card"><h3>איך מתחברים</h3><p>קישור לשיחה יישלח ב-SMS עשר דקות לפני התור. אפשר להיכנס גם מכאן.</p><div class="note info">${ic('info')}<span>כדאי להכין רשימת תרופות ותסמינים. אם צריך בדיקה פיזית, ייקבע תור פרונטלי.</span></div><button class="btn" data-a="soon" data-v="כניסה לשיחה">${ic('video')} כניסה לשיחה</button></section>`;
+  }
+  h+=`<div class="row2"><button class="btn ghost sm" data-a="change" data-v="${id}">שינוי התור</button><button class="btn danger sm" data-a="cancelAsk" data-v="${id}">ביטול התור</button></div><p class="meta center">אותו מידע נשלח ב-SMS ויגיע שוב בתזכורת בערב שלפני</p></div>`;
+  return h;
+}
+
+function steps(a){
+  const d=doc(a.doc),c=CL[d.clinic],tr=travel(c);
+  const leave=toMin(a.t)-tr.min-15;
+  const list=c.route?c.route(d):[
+    {t:'יוצאים מהבית',d:tr.txt},
+    {t:`נכנסים ל${c.name}`,d:c.entrance,img:'entrance'},
+    {t:c.floor===0?'נשארים בקומת הקרקע':`עולים ל${floorTxt(c)}`,d:c.elev,img:'floor'},
+    {t:'לוקחים מספר בעמדה',d:`${c.kiosk}. מעבירים כרטיס מגנטי או מקלידים תעודת זהות`},
+    {t:`ממתינים ליד חדר ${d.room}`,d:'כשהמספר שלך מופיע על המסך מעל הדלת, נכנסים',img:'floor'}];
+  const alt=c.alt?.[S.alt[a.id]];
+  if(alt){list[alt.at]=alt.step;if(alt.next)list[alt.at+1]=alt.next}
+  list[0]={...list[0],t:`יוצאים מהבית עד ${hm(leave)}`};
+  return {list,leave,alt};
+}
+function vRoute({id}){
+  const a=appt(id);if(!a)return vHome();
+  const d=doc(a.doc),c=CL[d.clinic],{list,leave,alt}=steps(a),isToday=a.d===S.day;
+  if(S.route[id]==null)S.route[id]=isToday&&nowMin()>=leave?1:0;
+  const at=S.route[id];
+  let h=topbar('הדרך לתור','',`${dayLabel(a.d)} ${a.t} · ${d.name} · חדר ${d.room}`)+'<div class="pad">';
+  if(!isToday)h+=`<div class="note info">${ic('info')}<span>תצוגה מקדימה. ביום הביקור המסך יציג צעד אחד בכל פעם, לפי השעה.</span></div>`;
+  if(S.late[id])h+=`<div class="note ok">${ic('check')}<span>${S.late[id]}</span></div>`;
+  if(alt)h+=`<div class="note info">${ic('info')}<span>${alt.note} <button class="link" data-a="altOff">חזרה לדרך הרגילה</button></span></div>`;
+  else if(isToday&&c.alert)h+=`<div class="note warn">${ic('alert')}<span><b>עדכון מהמרפאה:</b> ${c.alert.t}<br><small>${c.alert.src}</small></span></div>`;
+  h+=`<div class="prog"><span class="meta">${at>=list.length?'הגעת':`צעד ${at+1} מתוך ${list.length}`}</span><div class="bar"><i style="width:${Math.min(100,at/list.length*100)}%"></i></div></div><ol class="steps">`;
+  h+=list.map((s,i)=>{
+    if(i<at)return `<li class="st done"><span class="n">${ic('check')}</span><button class="st-t" data-a="stepGo" data-v="${i}" aria-label="חזרה לצעד: ${s.t}">${s.t}</button></li>`;
+    if(i===at)return `<li class="st now" aria-current="step"><span class="n">${i+1}</span><div class="st-b"><h3>${s.t}</h3><p>${s.d}</p>${s.img==='entrance'?`<figure class="illu">${entranceSVG(c)}</figure>`:''}${s.img==='floor'?`<figure class="illu">${floorSVG(c,d.room)}</figure>`:''}<button class="btn" data-a="stepNext">${i===list.length-1?'נכנסתי לחדר':'עשיתי, לצעד הבא'}</button><button class="lost" data-a="lost">${ic('info')} לא מוצאת את הדרך?</button></div></li>`;
+    return `<li class="st next"><span class="n">${i+1}</span><button class="st-t" data-a="stepGo" data-v="${i}" aria-label="מעבר לצעד: ${s.t}">${s.t}</button></li>`;
+  }).join('')+'</ol>';
+  if(at>=list.length)h+=`<article class="card"><h3>הגעת. בהצלחה!</h3><p>אחרי הביקור, מרשמים והפניות יופיעו במסך הבית תחת "להמשך טיפול".</p><button class="btn ghost sm" data-a="stepGo" data-v="0">להתחיל מההתחלה</button></article>`;
+  return h+`</div><div class="bottombar"><button class="btn ghost sm" data-a="waze">${ic('nav')} Waze</button><button class="btn ghost sm" data-a="call">${ic('phone')} למזכירות</button></div>`;
+}
+
+/* ---------- illustrations (stand-ins for real photos of the entrance and floor) ---------- */
+function entranceSVG(c){
+  const street=c.id==='jaffa'?'רחוב יפת':c.addr.split(',')[0].replace(/\s*\d+$/,'');
+  const shop=c.id==='jaffa'
+    ?`<rect x="28" y="54" width="118" height="64" fill="#F6EBDA" stroke="#D6B98F"/><rect x="28" y="40" width="118" height="15" fill="#E39B2D"/><text x="87" y="51.5" font-size="10" text-anchor="middle" fill="#fff" font-weight="700">סופרמרקט</text><rect x="244" y="62" width="48" height="56" fill="#E2E8F0" stroke="#B8C4D6"/><text x="268" y="56" font-size="9" fill="#56657F" text-anchor="middle">כניסת הקניון</text><path d="M258 80l20 20M278 80l-20 20" stroke="#B42318" stroke-width="3" stroke-linecap="round"/>`
+    :`<rect x="36" y="58" width="44" height="34" fill="#D9E6F7" stroke="#B8C4D6"/><rect x="240" y="58" width="44" height="34" fill="#D9E6F7" stroke="#B8C4D6"/>`;
+  const dx=c.id==='jaffa'?170:138;
+  return `<svg viewBox="0 0 320 140" role="img" aria-label="איור: הכניסה למרפאה מ${street}"><rect width="320" height="140" fill="#EAF3FE"/><rect x="16" y="18" width="288" height="100" fill="#fff" stroke="#B8C4D6"/><rect x="0" y="118" width="320" height="22" fill="#CFD8E4"/>${shop}<rect x="${dx-20}" y="30" width="84" height="18" rx="3" fill="#17359A"/><text x="${dx+22}" y="42.5" font-size="9.5" fill="#fff" text-anchor="middle" font-weight="700">${c.id==='jaffa'?'מרפאה · מעלית B':'מרפאה'}</text><rect x="${dx}" y="56" width="44" height="62" fill="#2563EB"/><rect x="${dx+21}" y="56" width="2" height="62" fill="#fff" opacity=".6"/><path d="M${dx+22} 124l-6 -6h12z" fill="#E39B2D"/><text x="160" y="134" text-anchor="middle" font-size="10" fill="#24324D" font-weight="700">${street}</text></svg>`;
+}
+function floorSVG(c,room){
+  const start=Math.max(1,room-4),rooms=[...Array(12)].map((_,i)=>start+i),w=43.6;
+  let s=`<svg viewBox="0 0 320 150" role="img" aria-label="מפת ${floorTxt(c)}: מהמעלית לחדר ${room}"><rect width="320" height="150" fill="#EAF3FE"/><rect x="8" y="56" width="262" height="38" fill="#fff"/>`;
+  let tx=0,ty=0;
+  rooms.forEach((n,i)=>{
+    const top=i<6,x=270-((i%6)+1)*w,y=top?8:96,hit=n===room;
+    if(hit){tx=x+w/2;ty=top?54:96}
+    s+=`<rect x="${x+1}" y="${y}" width="${w-2}" height="46" rx="3" fill="${hit?'#2563EB':'#fff'}" stroke="${hit?'#2563EB':'#B8C4D6'}"/><text x="${x+w/2}" y="${y+28}" font-size="${hit?13:11}" font-weight="${hit?700:400}" fill="${hit?'#fff':'#56657F'}" text-anchor="middle">${n}</text>`;
+  });
+  s+=`<path d="M266 75H${tx}V${ty}" fill="none" stroke="#2563EB" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+  s+=`<rect x="274" y="50" width="40" height="50" rx="4" fill="#17359A"/><text x="294" y="72" fill="#fff" font-size="9" text-anchor="middle">מעלית</text><text x="294" y="87" fill="#fff" font-size="12" font-weight="700" text-anchor="middle">${c.id==='jaffa'?'B':''}</text><circle cx="262" cy="75" r="5" fill="#E39B2D"/><text x="250" y="90" font-size="9" fill="#704400" text-anchor="middle" font-weight="700">את כאן</text></svg>`;
+  return s;
+}
+
+/* ---------- render + actions ---------- */
+const VIEWS={home:vHome,search:vSearch,card:vCard,route:vRoute};
+function render(keepScroll){
+  const v=$('#view'),top=v.scrollTop,c=cur();
+  v.innerHTML=VIEWS[c.v](c.p);
+  if(keepScroll)v.scrollTop=top;
+  const tabs=[['home','דף הבית','home'],['folder','תיק רפואי','soon'],['grid','כל הפעולות','soon'],['search','חיפוש','newSearch'],['menu','תפריט','soon']];
+  const on=c.v==='search'?'search':'home';
+  $('#tabbar').innerHTML=tabs.map(([i,l,a])=>`<button class="tab ${i===on?'on':''}" data-a="${a}" data-v="${l}" ${i===on?'aria-current="page"':''}>${ic(i)}${l}</button>`).join('');
+  $('#clock').textContent=hm(nowMin());
+  document.querySelectorAll('[data-time]').forEach(b=>b.classList.toggle('on',+b.dataset.time===S.day));
+}
+function go(v,p={}){S.stack.push({v,p});closeAC();render();$('#view').scrollTop=0}
+function openSheet(h){const s=$('#sheet');s.innerHTML=h;s.classList.add('show');$('#scrim').classList.add('show');s.scrollTop=0}
+function closeSheet(){$('#sheet').classList.remove('show');$('#scrim').classList.remove('show')}
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),3200)}
+function closeAC(){const a=$('#ac');if(a)a.classList.remove('show')}
+function bookSlot(d,s){
+  s.booked=true;const a={id:'a'+(++S.aid),doc:d.id,slot:s.id,d:s.d,t:s.t,m:s.m};S.appts.push(a);return a;
+}
+function cancelAppt(a){const d=doc(a.doc);d.slots.find(s=>s.id===a.slot).booked=false;S.appts=S.appts.filter(x=>x!==a)}
+
+const norm=s=>s.replace(/["'׳״\-.]/g,'').replace(/\s+/g,' ').trim();
+function showAC(text){
+  const box=$('#ac');if(!box)return;
+  const n=norm(text);if(!n){box.classList.remove('show');return}
+  const hl=s=>{const i=s.indexOf(text.trim());return i<0?s:s.slice(0,i)+`<span class="mark">${s.slice(i,i+text.trim().length)}</span>`+s.slice(i+text.trim().length)};
+  const sp=SPECS.filter(s=>norm(s.name+' '+s.kw).includes(n)).slice(0,6);
+  const ds=DOCS.filter(d=>norm(d.name).replace(/^דר /,'').includes(n)||norm(d.name).includes(n)).slice(0,5);
+  let h=sp.map(s=>`<button role="option" data-a="setSpec" data-v="${s.id}"><span>${hl(s.name)}</span><small>${s.id==='ent'?'הפניה פתוחה':s.id==='fam'?'ד"ר נועה לוי שלך':'תחום'}</small></button>`).join('');
+  h+=ds.map(d=>`<button role="option" data-a="setDoc" data-v="${d.id}"><span>${hl(d.name)}</span><small>${spec(d.spec).name} · ${CL[d.clinic].city}</small></button>`).join('');
+  box.innerHTML=h||`<div class="none">לא מצאנו תחום או רופא בשם הזה. נסי מילה אחרת, למשל "עור" או "אוזניים".</div>`;
+  box.classList.add('show');
+}
+
+const ACT={
+  back(){if(S.stack.length>1)S.stack.pop();if(cur().v!=='card')S.justBooked=null;closeAC();render();$('#view').scrollTop=0},
+  home(){S.stack=[{v:'home',p:{}}];S.justBooked=null;render();$('#view').scrollTop=0},
+  soon(b){toast(`"${b.dataset.v}" לא חלק מהפרוטוטייפ`)},
+  newSearch(){Object.assign(S.q,{spec:null,doc:null,text:''});S.replacing=null;S.showHidden=false;if(cur().v==='search'){render()}else go('search');$('#q')?.focus()},
+  searchSpec(b){Object.assign(S.q,{spec:b.dataset.v,doc:null,text:spec(b.dataset.v).name});S.showHidden=false;go('search')},
+  searchDoc(b){const d=doc(b.dataset.v);Object.assign(S.q,{spec:d.spec,doc:d.id,text:d.name});go('search')},
+  setSpec(b){Object.assign(S.q,{spec:b.dataset.v,doc:null,text:spec(b.dataset.v).name});S.showHidden=false;closeAC();render();$('#view').scrollTop=0},
+  setDoc(b){const d=doc(b.dataset.v);Object.assign(S.q,{spec:d.spec,doc:d.id,text:d.name});closeAC();render();$('#view').scrollTop=0},
+  clearDoc(){S.q.doc=null;S.q.text=spec(S.q.spec).name;render()},
+  clearQ(){Object.assign(S.q,{spec:null,doc:null,text:''});render();$('#q').focus()},
+  setRange(b){S.q.range=S.homeRange=+b.dataset.v;render(true)},
+  setMode(b){S.q.mode=b.dataset.v;render(true)},
+  setSort(b){S.q.sort=b.dataset.v;render(true)},
+  toggleHidden(){S.showHidden=!S.showHidden;render(true)},
+  baseSheet(){openSheet(`<div class="grab"></div><h2>לחפש ליד</h2>${Object.entries(BASES).map(([k,v])=>`<button class="listbtn" data-a="setBase" data-v="${k}"><span>${v.label}</span>${S.q.base===k?ic('check'):''}</button>`).join('')}<button class="listbtn" data-a="soon" data-v="מיקום נוכחי"><span>המיקום הנוכחי שלי</span></button>`)},
+  setBase(b){S.q.base=b.dataset.v;closeSheet();render(true)},
+  homeRange(){openSheet(`<div class="grab"></div><h2>עד כמה רחוק מהבית?</h2><p class="meta">לפעמים תור מחר קצת רחוק עדיף על תור בעוד חודשיים ליד הבית.</p>${rangeChips(S.homeRange,'homeRangeSet')}`)},
+  homeRangeSet(b){S.homeRange=S.q.range=+b.dataset.v;closeSheet();render(true)},
+  pick(b){const d=doc(b.dataset.doc);S.pick={d,s:d.slots.find(s=>s.id===b.dataset.slot)};openSheet(confirmHTML())},
+  book(b){
+    const {d,s}=S.pick;
+    if(s.taken&&!s.booked){s.booked=true;openSheet(takenHTML());render(true);return}
+    if(b?.dataset.v)S.replacing=b.dataset.v;
+    const a=bookSlot(d,s);S.replacedTxt='';
+    if(S.replacing){const o=appt(S.replacing);S.replacedTxt=`התור הקודם (${dayLabel(o.d)} · ${o.t} · ${doc(o.doc).name}) בוטל`;cancelAppt(o);S.replacing=null}
+    S.justBooked=a.id;closeSheet();S.stack=[{v:'home',p:{}},{v:'card',p:{id:a.id}}];render();$('#view').scrollTop=0;
+  },
+  closeSheet,
+  openCard(b){closeSheet();if(S.justBooked!==b.dataset.v)S.justBooked=null;go('card',{id:b.dataset.v})},
+  manage(){const up=upcoming();if(!up.length)toast('אין לך תורים עתידיים');else if(up.length===1)go('card',{id:up[0].id});
+    else openSheet(`<div class="grab"></div><h2>איזה תור לשנות או לבטל?</h2>${up.map(apptRow).join('')}<button class="btn ghost" data-a="closeSheet">חזרה</button>`)},
+  route(b){go('route',{id:b.dataset.v})},
+  stepNext(){const id=cur().p.id;S.route[id]++;render();$('#view').scrollTop=0},
+  stepGo(b){S.route[cur().p.id]=+b.dataset.v;render()},
+  lost(){
+    const id=cur().p.id,a=appt(id),c=CL[doc(a.doc).clinic];
+    openSheet(`<div class="grab"></div><h2>מה קרה?</h2><div>${Object.entries(c.alt||{}).map(([k,v])=>`<button class="listbtn" data-a="altOn" data-v="${k}"><span>${v.label}</span>${ic('chevL')}</button>`).join('')}<button class="listbtn" data-a="lateAsk"><span>אני מאחרת, להודיע למרפאה</span>${ic('chevL')}</button><button class="listbtn" data-a="call"><span>להתקשר למזכירות<br><span class="meta">מענה בימים א׳–ה׳, 07:30–19:00. לא עונים? מוקד מכבי *3555</span></span>${ic('phone')}</button></div><button class="btn ghost" data-a="closeSheet">חזרה לדרך</button>`);
+  },
+  altOn(b){const id=cur().p.id,a=appt(id);S.alt[id]=b.dataset.v;S.route[id]=CL[doc(a.doc).clinic].alt[b.dataset.v].at;closeSheet();render();$('#view').scrollTop=0},
+  altOff(){delete S.alt[cur().p.id];render()},
+  lateAsk(){openSheet(`<div class="grab"></div><h2>בכמה תאחרי?</h2><p class="meta">ההודעה תגיע למסך של המזכירות, בלי להתקשר.</p><div class="chips">${[5,10,15].map(m=>`<button class="chip" style="flex:1;min-height:48px;text-align:center" data-a="lateSend" data-v="${m}">${m} דק׳</button>`).join('')}</div><button class="btn ghost" data-a="closeSheet">חזרה לדרך</button>`)},
+  lateSend(b){S.late[cur().p.id]=`הודענו למרפאה ב-${hm(nowMin())} שתאחרי בכ-${b.dataset.v} דק׳`;closeSheet();render();$('#view').scrollTop=0},
+  waze(){toast('בגרסה המלאה: ניווט ב-Waze ישירות לכניסה של המרפאה, לא רק לכתובת')},
+  call(){const a=appt(cur().p.id);toast(`חיוג ישיר למזכירות ${CL[doc(a.doc).clinic].name}`)},
+  addCal(){toast('התור נוסף ליומן, כולל הוראות ההגעה')},
+  change(b){const a=appt(b.dataset.v),d=doc(a.doc);S.replacing=a.id;Object.assign(S.q,{spec:d.spec,doc:null,text:spec(d.spec).name});S.showHidden=false;go('search')},
+  cancelReplace(){S.replacing=null;render(true)},
+  cancelAsk(b){const a=appt(b.dataset.v),d=doc(a.doc);openSheet(`<div class="grab"></div><h2>לבטל את התור?</h2><p>${d.name} · ${dayLong(a.d)} · ${a.t}</p><p class="meta">התור יתפנה למטופלים אחרים. אישור הביטול יישלח ב-SMS.</p><button class="btn red" data-a="cancelDo" data-v="${a.id}">כן, לבטל את התור</button><button class="btn ghost" data-a="closeSheet">לא, להשאיר</button>`)},
+  cancelDo(b){cancelAppt(appt(b.dataset.v));closeSheet();S.stack=[{v:'home',p:{}}];S.justBooked=null;render();toast('התור בוטל')},
+  notifOpen(){const n=$('#notif');n.classList.remove('show');if(n.dataset.id){S.stack=[{v:'home',p:{}}];go('card',{id:n.dataset.id})}},
+  sms(){
+    const a=upcoming().find(x=>x.m==='f');
+    if(!a){toast('אין תור פרונטלי קרוב. קבעי תור ואז שלחי תזכורת');return}
+    const d=doc(a.doc),c=CL[d.clinic],r=a.d-S.day;
+    const n=$('#notif');n.dataset.id=a.id;
+    n.innerHTML=`<div class="nh"><span>הודעות</span><span>עכשיו</span></div><b>מכבי</b>תזכורת: ${r===0?'היום':r===1?'מחר':''} יום ${dayName(a.d)} ${dm(a.d)} ב-${a.t} אצל ${d.name}, ${c.name}, ${floorTxt(c)}, חדר ${d.room}. כניסה: ${c.entrance.split('.')[0]}. הדרך לתור צעד אחר צעד: לחצי כאן`;
+    n.classList.add('show');clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),9000);
+  },
+  toEve(){$('#panel').classList.remove('open');S.day=0;S.stack=[{v:'home',p:{}}];S.justBooked=null;closeSheet();render();$('#view').scrollTop=0},
+  toDay(){
+    $('#panel').classList.remove('open');
+    S.day=1;S.route={};let a=upcoming().find(x=>x.d===1&&x.m==='f'&&x.doc==='levi')||upcoming().find(x=>x.d===1&&x.m==='f');
+    if(!a){const L=doc('levi'),s=freeSlots(L).find(s=>s.d===1&&s.m==='f');if(s){a=bookSlot(L,s);toast(`לצורך ההדמיה נקבע תור אצל ד"ר נועה לוי היום ב-${s.t}`)}}
+    S.stack=[{v:'home',p:{}}];S.justBooked=null;closeSheet();render();$('#view').scrollTop=0;
+  },
+  reset(){location.href=location.pathname},
+  full(){
+    const on=!document.body.classList.contains('full');
+    document.body.classList.toggle('full',on);$('#panel').classList.remove('open');fit();
+    if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+    if(!on&&document.fullscreenElement)document.exitFullscreen();
+  },
+  panel(){$('#panel').classList.toggle('open')}
+};
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(!e.target.closest('.search-wrap'))closeAC();
+  if(b&&ACT[b.dataset.a]){e.preventDefault();ACT[b.dataset.a](b)}
+});
+document.addEventListener('input',e=>{if(e.target.id==='q'){S.q.text=e.target.value;showAC(e.target.value)}});
+document.addEventListener('keydown',e=>{
+  if(e.target.id==='q'&&e.key==='Enter'){const f=$('#ac button');if(f)f.click();e.preventDefault()}
+  if(e.key==='Escape'){closeAC();closeSheet();if(document.body.classList.contains('full'))ACT.full();return}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea'))return;
+  /* e.code, not e.key, so the keys work with a Hebrew keyboard layout too */
+  const k={KeyF:'full',KeyD:'toDay',KeyS:'sms'}[e.code];
+  if(k){e.preventDefault();ACT[k]()}
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full')){document.body.classList.remove('full');fit()}});
+document.addEventListener('focusin',e=>{if(e.target.id==='q'&&S.q.spec)e.target.select()});
+
+function fit(){
+  const full=document.body.classList.contains('full');
+  document.documentElement.style.setProperty('--s',full?Math.min((innerHeight-16)/868,(innerWidth-16)/414):Math.min(1,(innerHeight-40)/868));
+}
+addEventListener('resize',fit);fit();
+
+/* ?demo=<state> opens a given screen directly (for static screenshots); ?shot=1 hides the frame and panel */
+const P=new URLSearchParams(location.search);
+if(P.has('shot'))document.body.classList.add('shot');
+render();
+const DEMO={
+  search:()=>ACT.searchSpec({dataset:{v:'ent'}}),
+  hidden:()=>{ACT.searchSpec({dataset:{v:'ent'}});S.showHidden=true;render();$('#view').scrollTop=9999},
+  ac:()=>{ACT.newSearch();const i=$('#q');i.value='משפחה';S.q.text='משפחה';showAC('משפחה')},
+  family:()=>ACT.searchSpec({dataset:{v:'fam'}}),
+  empty:()=>{ACT.searchSpec({dataset:{v:'card'}});S.q.range=5;render()},
+  confirm:()=>{ACT.searchSpec({dataset:{v:'ent'}});ACT.pick({dataset:{doc:'aviv',slot:doc('aviv').slots[0].id}})},
+  taken:()=>{ACT.searchSpec({dataset:{v:'ent'}});ACT.pick({dataset:{doc:'berger',slot:doc('berger').slots[0].id}});ACT.book()},
+  range:()=>ACT.homeRange(),
+  card:()=>{S.pick={d:doc('levi'),s:doc('levi').slots[1]};ACT.book()},
+  cardArrive:()=>{DEMO.card();const v=$('#view');v.scrollTop=v.querySelector('.arr').closest('section').offsetTop-60},
+  route3:()=>{DEMO.route();S.route[S.appts[0].id]=2;render()},
+  sms:()=>{bookSlot(doc('levi'),doc('levi').slots[1]);render();ACT.sms();clearTimeout($('#notif')._t)},
+  dup:()=>{S.pick={d:doc('mor'),s:doc('mor').slots[0]};ACT.book();ACT.home();ACT.searchSpec({dataset:{v:'ent'}});ACT.pick({dataset:{doc:'aviv',slot:doc('aviv').slots[1].id}})},
+  replaced:()=>{DEMO.dup();ACT.book({dataset:{v:S.appts[0].id}})},
+  lost:()=>{DEMO.route3();ACT.lost()},
+  alt:()=>{DEMO.route3();ACT.altOn({dataset:{v:'elev'}})},
+  dayhome:()=>ACT.toDay(),
+  daycard:()=>{ACT.toDay();go('card',{id:S.appts[0].id})},
+  route:()=>{ACT.toDay();go('route',{id:S.appts[0].id})}
+};
+if(DEMO[P.get('demo')])DEMO[P.get('demo')]();
+</script>
+</body>
+</html>

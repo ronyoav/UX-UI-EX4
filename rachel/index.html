@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>רייצ'ל · לוח התינוקייה · פרוטוטייפ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Assistant:wght@400;600;700&family=Rubik:wght@400;500;700&display=swap">
+<style>
+:root{--fd:"Rubik","Segoe UI",Arial,sans-serif;--fb:"Assistant","Segoe UI",Arial,sans-serif}
+/* night is the default: the nursery is dim during the night shift */
+.screen{
+  --bg:#0E151C; --surface:#16202A; --surface2:#1D2935; --raise:#243241; --line:#2D3D4C; --text:#E6EDF3; --muted:#9DB0C0;
+  --accent:#6CCBDD; --btn:#1F7488; --btn-text:#FFFFFF; --ok:#6BD6A0; --ok-bg:#163A2B; --warn:#F3C766; --warn-bg:#3A3016;
+  --bad:#F49284; --bad-bg:#3E1F1B; --sel:#1B3442; --mom:#F5B97A; --mom-bg:#2A2016; --shadow:0 8px 28px rgba(0,0,0,.45);
+}
+.screen.day{
+  --bg:#F2F5F7; --surface:#FFFFFF; --surface2:#F7F9FA; --raise:#FFFFFF; --line:#D6DFE5; --text:#15212B; --muted:#52636F;
+  --accent:#0F6577; --btn:#156C80; --btn-text:#FFFFFF; --ok:#106B45; --ok-bg:#DFF3E9; --warn:#6E4A00; --warn-bg:#FFF0CC;
+  --bad:#A3302A; --bad-bg:#FBE4E1; --sel:#E3F1F4; --mom:#8A4B12; --mom-bg:#FFF1E2; --shadow:0 8px 28px rgba(20,40,60,.18);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#C9D1D9;font-family:var(--fb);direction:rtl;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:inherit}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+h1,h2,h3,p{margin:0}
+.ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* stage: monitor (1920x1080, scaled to fit) + prototype panel */
+.stage{height:100vh;display:flex;gap:24px;align-items:center;justify-content:center;padding:16px}
+.mon-wrap{flex:none;direction:ltr;width:calc(1944px*var(--s,1));height:calc(1150px*var(--s,1))}
+.monitor{width:1944px;transform:scale(var(--s,1));transform-origin:0 0}
+.bezel{background:#111418;padding:12px;border-radius:14px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.stand{width:300px;height:46px;margin:0 auto;background:linear-gradient(#2A2F36,#1A1E23);clip-path:polygon(18% 0,82% 0,100% 100%,0 100%)}
+.screen{direction:rtl;position:relative;width:1920px;height:1080px;overflow:hidden;background:var(--bg);color:var(--text);font-size:19px;line-height:1.45;display:flex;flex-direction:column}
+
+/* header */
+.hdr{display:flex;align-items:center;gap:22px;padding:16px 28px;background:var(--surface);border-bottom:1px solid var(--line);flex:none}
+.brand{display:flex;flex-direction:column;line-height:1.2}
+.brand b{font:700 24px var(--fd)}
+.brand span{color:var(--muted);font-size:16px}
+.clock{font:700 34px var(--fd);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:8px;border-radius:22px;padding:7px 14px;font-weight:700;font-size:17px;white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill .dot{width:10px;height:10px;border-radius:50%;background:currentColor}
+.hbtn{display:inline-flex;align-items:center;gap:9px;border:1.5px solid var(--line);background:var(--surface2);border-radius:12px;padding:10px 16px;font-weight:700;font-size:18px;min-height:52px;white-space:nowrap}
+.hbtn:hover{border-color:var(--accent)}
+.hbtn.mom{border-color:var(--mom);color:var(--mom)}
+.hbtn.on{background:var(--warn-bg);border-color:var(--warn);color:var(--warn)}
+.user{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:16px}
+.user .av{width:42px;height:42px;border-radius:50%;background:var(--raise);display:grid;place-items:center;font:700 16px var(--fd);color:var(--text);border:1px solid var(--line)}
+
+.banner{display:flex;align-items:center;gap:14px;padding:12px 28px;font-size:18px;flex:none}
+.banner.warn{background:var(--warn-bg);color:var(--warn)}
+.banner.clin{background:var(--bad-bg);color:var(--bad)}
+.banner b{font-weight:700}
+
+/* board */
+.main{flex:1;display:flex;min-height:0}
+.board{flex:1;overflow:auto;padding:22px 28px 28px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.bhead{display:flex;align-items:baseline;gap:16px}
+.bhead h1{font:700 28px var(--fd)}
+.bhead span{color:var(--muted)}
+table.tb{width:100%;border-collapse:separate;border-spacing:0 10px;font-variant-numeric:tabular-nums}
+.tb th{font-size:15.5px;font-weight:700;color:var(--muted);text-align:right;padding:0 14px;white-space:nowrap}
+.tb th.clin{color:var(--bad)}
+.tb td{background:var(--surface);padding:14px;vertical-align:middle;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tb td:first-child{border-right:1px solid var(--line);border-radius:0 14px 14px 0}
+.tb td:last-child{border-left:1px solid var(--line);border-radius:14px 0 0 14px}
+.tb tr.sel td{background:var(--sel);border-color:var(--accent)}
+.tb td.clin{background:var(--bad-bg)}
+.bname{display:flex;flex-direction:column;gap:2px;text-align:right}
+.bname b{font:700 23px var(--fd)}
+.bname span{color:var(--muted);font-size:16px}
+.cell{display:flex;flex-direction:column;gap:2px}
+.cell b{font:700 21px var(--fd)}
+.cell span{color:var(--muted);font-size:16px}
+.cell .due-soon{color:var(--warn);font-weight:700}
+.cell .due-late{color:var(--bad);font-weight:700}
+.loc{display:inline-block;border-radius:16px;padding:4px 12px;font-size:16px;font-weight:700;background:var(--surface2);border:1px solid var(--line);white-space:nowrap}
+.loc.mom{color:var(--mom);border-color:var(--mom)}
+.qa{display:flex;gap:8px;flex-wrap:nowrap}
+.qbtn{min-width:112px;min-height:58px;border-radius:12px;background:var(--btn);color:var(--btn-text);font-weight:700;font-size:18px;display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:0 12px}
+.qbtn.alt{background:var(--surface2);color:var(--text);border:1.5px solid var(--line)}
+.qbtn:hover{filter:brightness(1.12)}
+.qbtn.more{min-width:58px}
+.req{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font-size:15px;font-weight:700;color:var(--warn);background:var(--warn-bg);border-radius:8px;padding:3px 9px;width:max-content}
+.req.ok{color:var(--ok);background:var(--ok-bg)}
+.privacy{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:16.5px}
+.pending{color:var(--warn);font-size:14px;font-weight:700}
+
+/* drawer */
+.drawer{width:0;overflow:hidden;background:var(--surface);border-right:1px solid var(--line);transition:width .22s ease;flex:none}
+.drawer.open{width:600px}
+.dw{width:600px;height:100%;overflow:auto;padding:22px 26px 30px;display:flex;flex-direction:column;gap:18px}
+.dw-h{display:flex;align-items:flex-start;gap:12px}
+.dw-h h2{font:700 30px var(--fd)}
+.dw-h .sub{color:var(--muted);font-size:17px}
+.iconbtn{width:52px;height:52px;border-radius:12px;display:grid;place-items:center;border:1.5px solid var(--line);background:var(--surface2);flex:none}
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;background:var(--surface2);border-radius:14px;padding:6px}
+.tab{min-height:54px;border-radius:10px;font-weight:700;font-size:18px;color:var(--muted);display:flex;align-items:center;justify-content:center;gap:6px}
+.tab.on{background:var(--btn);color:var(--btn-text)}
+.fld{display:flex;flex-direction:column;gap:10px}
+.fld > label,.fld > .lab{font-weight:700;font-size:17px;color:var(--muted)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{min-height:56px;min-width:84px;padding:0 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);font-weight:700;font-size:19px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.chip small{font-weight:400;font-size:14px;color:var(--muted)}
+.chip.on{border-color:var(--accent);background:var(--sel);color:var(--text);box-shadow:inset 0 0 0 1.5px var(--accent)}
+.chip.on small{color:var(--text)}
+.tinput{min-height:56px;border-radius:12px;border:1.5px solid var(--accent);background:var(--surface2);padding:0 14px;font-size:20px;width:140px}
+textarea.tinput{width:100%;min-height:96px;padding:12px 14px;resize:vertical}
+.save{min-height:66px;border-radius:14px;background:var(--btn);color:var(--btn-text);font:700 22px var(--fd);width:100%;display:flex;align-items:center;justify-content:center;gap:10px}
+.save:hover{filter:brightness(1.1)}
+.reqbtn{min-height:62px;width:100%;border-radius:14px;border:2px solid var(--accent);color:var(--accent);font:700 21px var(--fd);display:flex;align-items:center;justify-content:center;gap:10px}
+.reqbtn:hover{background:var(--sel)}
+.reqstate{border-radius:12px;padding:14px 16px;background:var(--sel);font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
+.link{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:4px;font-size:18px;align-self:flex-start}
+.plan{color:var(--muted);font-size:16.5px}
+.sec{font:700 20px var(--fd);display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:16px}
+.sec span{font:400 16px var(--fb);color:var(--muted)}
+.tl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tl li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.tl .t{font:700 20px var(--fd);width:66px;flex:none;font-variant-numeric:tabular-nums}
+.tl .w{flex:1}
+.tl .by{color:var(--muted);font-size:15px}
+.tl .del{color:var(--muted);font-size:15px;text-decoration:underline;padding:6px}
+.tl .prev{opacity:.6}
+
+/* end of shift */
+.end{flex:1;overflow:auto;padding:24px 28px 30px;display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr;gap:22px;align-items:start}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px 22px;display:flex;flex-direction:column;gap:14px}
+.card h2{font:700 24px var(--fd);display:flex;align-items:center;gap:12px}
+.num{width:36px;height:36px;border-radius:50%;background:var(--btn);color:var(--btn-text);display:grid;place-items:center;font:700 18px var(--fd);flex:none}
+.num.done{background:var(--ok);color:#0E151C}
+.flag{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:12px;background:var(--warn-bg);color:var(--warn)}
+.flag.ok{background:var(--ok-bg);color:var(--ok)}
+.flag .w{flex:1}
+.flag .acts{display:flex;gap:8px}
+.mini{min-height:44px;border-radius:10px;padding:0 14px;border:1.5px solid currentColor;font-weight:700;font-size:16px}
+table.sum{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sum th{color:var(--muted);font-size:15px;text-align:right;padding:8px;border-bottom:1px solid var(--line)}
+.sum td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.sum td input{width:100%;min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface2);padding:0 12px;font-size:17px}
+
+/* mother view */
+.mother{position:absolute;inset:0;background:var(--bg);z-index:30;display:none;flex-direction:column}
+.mother.show{display:flex}
+.mother .mh{display:flex;align-items:center;gap:20px;padding:22px 40px;background:var(--mom-bg);border-bottom:3px solid var(--mom)}
+.mother .badge{display:inline-flex;align-items:center;gap:10px;color:var(--mom);font:700 20px var(--fd);border:2px solid var(--mom);border-radius:30px;padding:8px 18px}
+.mother .mb{flex:1;display:grid;grid-template-columns:1fr 1.25fr;gap:40px;padding:40px 60px;min-height:0}
+.mother h1{font:700 64px var(--fd)}
+.mother .lead{font-size:26px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+.stat b{display:block;font:700 44px var(--fd);font-variant-numeric:tabular-nums}
+.stat span{font-size:21px;color:var(--muted)}
+.mtl{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px 34px;overflow:auto}
+.mtl h2{font:700 30px var(--fd);margin-bottom:8px}
+.mtl ul{list-style:none;margin:0;padding:0}
+.mtl li{display:flex;gap:26px;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);font-size:28px}
+.mtl li b{font:700 32px var(--fd);width:100px;flex:none;font-variant-numeric:tabular-nums;color:var(--mom)}
+.mtl .em{width:46px;height:46px;border-radius:50%;background:var(--surface2);display:grid;place-items:center;flex:none}
+.mtl .em .ic{width:26px;height:26px}
+
+.err{color:var(--bad);font-weight:700;font-size:17px;display:flex;align-items:center;gap:8px}
+.tinput.bad{border-color:var(--bad);box-shadow:inset 0 0 0 1.5px var(--bad)}
+.save.blocked{background:var(--warn-bg);color:var(--warn);border:2px solid var(--warn);font-size:20px}
+.card.missing{border-color:var(--warn);box-shadow:0 0 0 3px var(--warn)}
+.idle{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;font-size:26px;color:var(--muted)}
+.idle h1{font-size:48px;color:var(--text)}
+.swipe{display:flex;align-items:center;gap:16px;border:2px dashed var(--accent);border-radius:14px;padding:18px 20px;font-size:20px;font-weight:700}
+.dots{display:flex;gap:14px;justify-content:center;direction:ltr}
+.dots i{width:18px;height:18px;border-radius:50%;border:2px solid var(--accent)}
+.dots i.on{background:var(--accent)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;direction:ltr;width:330px;margin:0 auto}
+.pad button{min-height:60px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface2);font:700 24px var(--fd);text-align:center}
+
+/* modal + toast */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none;align-items:center;justify-content:center}
+.scrim.show{display:flex}
+.modal{width:760px;max-height:900px;overflow:auto;background:var(--raise);border:1px solid var(--line);border-radius:20px;padding:28px 32px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.modal h2{font:700 28px var(--fd)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ghost{min-height:62px;border-radius:14px;border:1.5px solid var(--line);font:700 20px var(--fd);display:flex;align-items:center;justify-content:center;gap:8px;background:var(--surface2)}
+.checks{display:flex;flex-direction:column;gap:10px}
+.check{display:flex;align-items:center;gap:12px;min-height:54px;border:1.5px solid var(--line);border-radius:12px;padding:0 16px;font-size:19px;background:var(--surface2);text-align:right}
+.check.on{border-color:var(--accent);background:var(--sel)}
+.box{width:26px;height:26px;border-radius:6px;border:2px solid var(--muted);display:grid;place-items:center;flex:none}
+.check.on .box{background:var(--accent);border-color:var(--accent);color:#0E151C}
+.check .box .ic{width:18px;height:18px;stroke-width:3}
+.toast{position:absolute;bottom:34px;left:50%;transform:translate(-50%,30px);opacity:0;transition:.2s;z-index:50;background:#F1F5F8;color:#13202A;border-radius:14px;padding:14px 18px 14px 22px;font-size:19px;display:flex;align-items:center;gap:18px;box-shadow:0 12px 30px rgba(0,0,0,.4);pointer-events:none;max-width:1100px}
+.toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.toast button{color:#0F6577;font-weight:700;text-decoration:underline;font-size:19px}
+
+/* prototype panel (not part of the system) */
+.panel{width:330px;max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#16222A;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;font-size:14.5px;box-shadow:0 10px 30px rgba(15,30,60,.15);flex:none}
+.panel .eyebrow{font-size:12px;font-weight:700;color:#566872;letter-spacing:.05em}
+.panel h1{font:700 20px/1.3 var(--fd);color:#0F4E5E}
+.panel h2{font:700 15px var(--fd);color:#0F4E5E;margin-top:8px}
+.panel p{color:#566872}
+.pbtn{border:1px solid #D3DCE1;border-radius:10px;padding:9px 12px;text-align:right;width:100%;font-weight:600;display:flex;justify-content:space-between;gap:8px;color:#16222A}
+.pbtn small{color:#566872;font-weight:400}
+.pbtn.on{border-color:#156C80;background:#E3F1F4}
+.pbtn:disabled{opacity:.45;cursor:default}
+.pbtn.main{background:#156C80;border-color:#156C80;color:#fff;padding:12px 14px;font-size:15.5px;font-weight:700;align-items:center}
+.panel>*{flex-shrink:0}
+.pbtn.main small{color:#DDEFF3}
+.panel .keys{font-size:13px;background:#F2F6F8;border-radius:8px;padding:8px 10px}
+.panel kbd{font:700 12px Consolas,monospace;border:1px solid #C9D3D9;border-bottom-width:2px;border-radius:4px;padding:0 4px;background:#fff}
+.panel li .note{display:block;font-size:12.5px;color:#566872;margin-top:2px}
+.panel li .note button{color:#0F6577;font-weight:700;text-decoration:underline}
+.panel ol{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.src{border-collapse:collapse;font-size:13px;width:100%}
+.src td{border-top:1px solid #E2E8EC;padding:5px 4px;vertical-align:top}
+.src td:last-child{color:#566872;white-space:nowrap}
+
+body.shot{background:#000}
+.shot .panel{display:none}
+.shot .stage{padding:0;display:block;height:auto;direction:ltr}
+.shot .mon-wrap{width:1920px;height:1080px}
+.shot .monitor{transform:none;width:1920px}
+.shot .bezel{padding:0;border-radius:0;box-shadow:none}
+.shot .stand{display:none}
+
+/* full-screen mode for user tests: only the system screen, scaled to the display */
+body.full{background:#000}
+.full .panel,.full .stand{display:none}
+.full .stage{padding:0;gap:0}
+.full .bezel{padding:0;border-radius:0;box-shadow:none}
+.full .monitor{width:1920px}
+.full .mon-wrap{width:calc(1920px*var(--s,1));height:calc(1080px*var(--s,1))}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="mon-wrap"><div class="monitor"><div class="bezel">
+    <div class="screen" id="screen">
+      <header class="hdr" id="hdr"></header>
+      <div id="banners"></div>
+      <div class="main" id="main"></div>
+      <div class="mother" id="mother" role="dialog" aria-label="מצב תצוגה לאם"></div>
+      <div class="scrim" id="scrim"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
+      <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </div>
+  </div><div class="stand"></div></div></div>
+
+  <aside class="panel" aria-label="לוח בקרה של הפרוטוטייפ">
+    <span class="eyebrow">מטלה 4 · גרסה סופית</span>
+    <h1>רייצ'ל: לוח התינוקייה</h1>
+    <p>קונספט א. העמדה הקיימת בתינוקייה, מסך 1920×1080. שמות התינוקות והאמהות בדויים.</p>
+    <button class="pbtn main" data-a="full">⛶ מסך מלא לבדיקת משתמשים <small>מקש F</small></button>
+    <p class="keys">במסך מלא לוח ההדמיה מוסתר, והמנחה מפעיל/ה את ההדמיות מהמקלדת: <kbd>N</kbd> ניתוק וחזרת חיבור · <kbd>A</kbd> אישור כמות · <kbd>E</kbd> סוף משמרת · <kbd>C</kbd> העברת כרטיס עובד · <kbd>F</kbd> או <kbd>Esc</kbd> יציאה.</p>
+    <h2>הדמיה</h2>
+    <button class="pbtn" data-a="toggleNet" id="pNet">ניתוק מהמערכת <small>Citrix לא זמין</small></button>
+    <button class="pbtn" data-a="approveReq" id="pReq" disabled>האחות האחראית מאשרת כמות <small>אחרי בקשה</small></button>
+    <button class="pbtn" data-a="toEnd" id="pEnd">דילוג לסוף המשמרת <small>06:50</small></button>
+    <button class="pbtn" data-a="theme" id="pTheme">תצוגת יום <small>במשמרת בוקר</small></button>
+    <button class="pbtn" data-a="reset">איפוס הפרוטוטייפ</button>
+    <h2>תרחישים לבדיקת שימושיות</h2>
+    <ol>
+      <li><b>רגיל.</b> נועם אכל לפני רבע שעה 90 מ"ל תמ"ל, תעדי. אחר כך האמא של מיקה שואלת מתי מיקה אכלה ומתי נרדמה. הראי לה, וחזרי ללוח.
+        <span class="note">יציאה מהתצוגה לאם: כל 4 ספרות מתקבלות בפרוטוטייפ, או <kbd>C</kbd> כשהמשתתפת "מעבירה כרטיס".</span></li>
+      <li><b>מאתגר.</b> המערכת התנתקה. תעדי ליונתן חיתול עם שתן. אחר כך סיימי את המשמרת ומסרי אותה.
+        <span class="note">לפני התרחיש: <button data-a="toggleNet">ניתוק</button> או <kbd>N</kbd>. אחרי התיעוד, <kbd>N</kbd> שוב מחזיר את החיבור.</span></li>
+    </ol>
+    <h2>מה השתנה מאז מטלה 3</h2>
+    <table class="src">
+      <tr><td>אי אפשר למסור משמרת עם צעד פתוח</td><td>U-P3-5 · U-P4-5</td></tr>
+      <tr><td>אזהרה על האכלה כפולה ברגע השמירה</td><td>N-R1</td></tr>
+      <tr><td>רק הצוות יוצא מהתצוגה לאם</td><td>N-R2</td></tr>
+      <tr><td>שאלה על כמות חריגה, חסימה מעל 250</td><td>N-R3</td></tr>
+      <tr><td>שעת עדכון הלוח כשאין חיבור</td><td>N-R4</td></tr>
+      <tr><td>"עוד" במקום ⋯</td><td>N-R6</td></tr>
+      <tr><td>כפתור המידע הקליני אומר מה הוא עושה</td><td>N-R7</td></tr>
+      <tr><td>הודעת שגיאה ליד השדה</td><td>N-R8</td></tr>
+      <tr><td>"תצוגה לאם · תינוק אחד"</td><td>U-P4-3</td></tr>
+    </table>
+    <h2>על מה המסכים נשענים</h2>
+    <table class="src">
+      <tr><td>כל התינוקות בלוח אחד, כמו דף הנייר</td><td>ת4 · 08:36 · 05:03</td></tr>
+      <tr><td>תיעוד בשתי לחיצות, עם שעה בדיעבד</td><td>ת4 · 03:16 · 10:29</td></tr>
+      <tr><td>מידע קליני מוסתר כברירת מחדל</td><td>ת5 · 05:25 · 05:34</td></tr>
+      <tr><td>מצב תצוגה לאם</td><td>ת5 · 14:52 · 15:21</td></tr>
+      <tr><td>עבודה בלי חיבור, בלי "access denied"</td><td>ת4 · 11:38 · 11:41</td></tr>
+      <tr><td>בקשת עדכון כמות מהשורה</td><td>09:39 · 10:05</td></tr>
+      <tr><td>סיכום למסירת משמרת</td><td>12:53 · 13:12</td></tr>
+    </table>
+  </aside>
+</div>
+
+<script>
+const IC={
+  bottle:'<path d="M10 2h4M10.5 2v3.5L8.5 8v12a2 2 0 0 0 2 2h3a2 2 0 0 0 2-2V8l-2-2.5V2"/><path d="M8.5 12h7M8.5 16h7"/>',
+  diaper:'<path d="M3 7h18v3a9 9 0 0 1-9 9 9 9 0 0 1-9-9z"/><path d="M8 7v3M16 7v3"/>',
+  moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  bath:'<path d="M3 12h18v2a6 6 0 0 1-6 6H9a6 6 0 0 1-6-6z"/><path d="M6 12V5a2 2 0 0 1 4 0"/>',
+  note:'<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff:'<path d="M3 3l18 18"/><path d="M10.6 5.1A10 10 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.2 4M6.6 6.6A17 17 0 0 0 2 12s3.6 7 10 7a9.6 9.6 0 0 0 5.4-1.6"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  heart:'<path d="M12 20s-8-4.6-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.4 12 20 12 20z"/>',
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  alert:'<path d="M12 3.5l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.01"/>',
+  cloud:'<path d="M7 18a4.5 4.5 0 0 1-.6-9 6 6 0 0 1 11.3 1.5A4 4 0 0 1 17 18z"/>',
+  cloudoff:'<path d="M3 3l18 18"/><path d="M8.5 8.4a4.5 4.5 0 0 0-1.5 9.6h10M14.2 6.3a6 6 0 0 1 3.5 4.2A4 4 0 0 1 20 16.7"/>',
+  more:'<circle cx="5.5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="18.5" cy="12" r="1.4"/>',
+  send:'<path d="M3 11l18-8-8 18-2-8z"/>',
+  users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+  flag:'<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+  clip:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/>',
+  wake:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2"/>'
+};
+const ic=n=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
+const $=s=>document.querySelector(s);
+
+/* time is kept as minutes relative to midnight, so the night shift 23:00-07:00 is -60..420 */
+const toK=t=>{const [h,m]=t.split(':').map(Number);const v=h*60+m;return h>=12?v-1440:v};
+const hm=k=>{const v=((k%1440)+1440)%1440;return String(Math.floor(v/60)).padStart(2,'0')+':'+String(v%60).padStart(2,'0')};
+const span=d=>{const h=Math.floor(d/60),m=d%60;if(!h)return `${m} דק׳`;const H=h===1?'שעה':h===2?'שעתיים':h+' שעות';return m?`${H} ו-${m} דק׳`:H};
+const ago=k=>{const d=S.now-k;return d<1?'עכשיו':`לפני ${span(d)}`};
+
+const BABIES=[
+  {id:'noam',name:'נועם',f:0,room:2,mom:'שני',age:'3 שבועות',where:'nursery',plan:{amount:90,every:180,kind:'formula',set:'18.11',by:'הדיאטנית'},
+    clin:{risk:'גבוה',riskC:'bad',weight:'3.9 ק"ג',dx:'דיכאון לאחר לידה'}},
+  {id:'ella',name:'אלה',f:1,room:4,mom:'מאיה',age:'12 ימים',where:'nursery',plan:{amount:60,every:180,kind:'breastmilk',set:'27.11',by:'הדיאטנית'},
+    clin:{risk:'בינוני',riskC:'warn',weight:'3.2 ק"ג',dx:'הפרעת חרדה'}},
+  {id:'yonatan',name:'יונתן',f:0,room:5,mom:'רותם',age:'חודשיים',where:'nursery',plan:{amount:120,every:210,kind:'formula',set:'20.11',by:'הדיאטנית'},
+    clin:{risk:'נמוך',riskC:'ok',weight:'5.1 ק"ג',dx:'פסיכוזה לאחר לידה, בהחלמה'}},
+  {id:'mika',name:'מיקה',f:1,room:7,mom:'אורטל',age:'3 שבועות',where:'nursery',plan:{amount:90,every:180,kind:'breastmilk',set:'25.11',by:'הדיאטנית'},
+    clin:{risk:'בינוני',riskC:'warn',weight:'3.7 ק"ג',dx:'הפרעה דו-קוטבית'}},
+  {id:'ariel',name:'אריאל',f:0,room:1,mom:'נעמה',age:'10 ימים',where:'mom',plan:{amount:0,every:0,kind:'nursing',set:'1.12',by:'הדיאטנית'},
+    clin:{risk:'נמוך',riskC:'ok',weight:'3.3 ק"ג',dx:'דיכאון לאחר לידה'}}
+];
+const KIND={formula:'תמ"ל',breastmilk:'חלב אם שאוב',nursing:'הנקה'};
+const SHIFT_START=-60;
+let eid=0;
+function seedLogs(){
+  const L=[];
+  const add=(b,t,type,x={})=>L.push({id:'e'+(++eid),b,k:toK(t),type,by:x.by||(toK(t)<SHIFT_START?'משמרת ערב':'אסנת'),synced:true,...x});
+  add('noam','20:45','feed',{amount:90,kind:'formula'});add('noam','21:30','bath');add('noam','23:40','feed',{amount:90,kind:'formula'});
+  add('noam','23:55','sleep');add('noam','00:10','diaper',{pee:1,poo:0});add('noam','01:05','wake',{by:'רייצ\'ל'});
+  add('ella','21:15','feed',{amount:60,kind:'breastmilk'});add('ella','00:15','feed',{amount:60,kind:'breastmilk',by:'רייצ\'ל'});
+  add('ella','00:15','diaper',{pee:1,poo:1,by:'רייצ\'ל'});add('ella','00:30','sleep',{by:'רייצ\'ל'});
+  add('yonatan','22:50','feed',{amount:120,kind:'formula'});add('yonatan','23:30','diaper',{pee:1,poo:0});add('yonatan','23:35','sleep');
+  add('mika','21:30','feed',{dur:20,kind:'nursing',note:'הנקה עם האם'});add('mika','00:30','feed',{amount:90,kind:'breastmilk',by:'רייצ\'ל'});
+  add('mika','00:30','diaper',{pee:1,poo:1,by:'רייצ\'ל'});add('mika','00:45','sleep',{by:'רייצ\'ל'});
+  add('ariel','22:10','feed',{dur:15,kind:'nursing',note:'בחדר עם האם'});add('ariel','00:50','feed',{dur:15,kind:'nursing',note:'דווח על ידי האם'});
+  add('ariel','00:55','diaper',{pee:1,poo:0,note:'דווח על ידי האם'});
+  return L;
+}
+const S={now:toK('01:32'),logs:seedLogs(),online:true,clin:false,clinLeft:0,sel:null,act:'feed',form:{},view:'board',
+  mother:null,day:false,req:{},attStart:'23:10',attEnd:null,ended:false,undo:null,notes:{},reqForm:null,offAt:0,absent:[],code:'',idle:false,pendingSave:null};
+
+const baby=id=>BABIES.find(b=>b.id===id);
+const logsOf=id=>S.logs.filter(l=>l.b===id&&l.k<=S.now).sort((a,b)=>b.k-a.k);
+const last=(id,type)=>logsOf(id).find(l=>type.includes(l.type));
+function feedTxt(l){return l.kind==='nursing'?`${KIND.nursing} · ${l.dur} דק׳`:`${l.amount} מ"ל ${KIND[l.kind]}`}
+function entryTxt(l){
+  if(l.type==='feed')return 'אכל/ה '+feedTxt(l);
+  if(l.type==='diaper')return 'החתלה · '+(l.pee&&l.poo?'שתן וצואה':l.poo?'צואה':'שתן');
+  if(l.type==='sleep')return 'נרדם/ה';
+  if(l.type==='wake')return 'התעורר/ה';
+  if(l.type==='bath')return 'רחצה';
+  return 'הערה: '+l.note;
+}
+const g=(b,m,f)=>b.f?f:m;
+function entryFor(b,l){
+  return entryTxt(l).replace('אכל/ה',g(b,'אכל','אכלה')).replace('נרדם/ה',g(b,'נרדם','נרדמה')).replace('התעורר/ה',g(b,'התעורר','התעוררה'));
+}
+
+/* ---------- header + banners ---------- */
+function renderHeader(){
+  const pend=S.logs.filter(l=>!l.synced).length;
+  const net=S.online?`<span class="pill ok"><span class="dot"></span>מחובר למערכת</span>`
+    :`<span class="pill warn">${ic('cloudoff')}לא מחובר · ${pend} ${pend===1?'רשומה שמורה':'רשומות שמורות'} בעמדה</span>`;
+  $('#hdr').innerHTML=`
+    <div class="brand"><b>תינוקייה · יחידת אם ותינוק</b><span>משמרת לילה · 23:00–07:00 · ליל ה׳–ו׳ 3–4.12</span></div>
+    <span class="clock">${hm(S.now)}</span>${net}
+    <span class="sp"></span>
+    <button class="hbtn" data-a="attendance">${ic('users')} נוכחות ${S.attEnd?`סוף משמרת ${S.attEnd}`:`${S.attStart}`} <span style="color:var(--ok)">✓ ${BABIES.length-S.absent.length}/${BABIES.length}</span></button>
+    <button class="hbtn ${S.clin?'on':''}" data-a="clin">${ic(S.clin?'eyeoff':'eye')} ${S.clin?`הסתרת מידע קליני · ${S.clinLeft} שנ׳`:'הצגת מידע קליני'}</button>
+    <button class="hbtn mom" data-a="momPick">${ic('heart')} תצוגה לאם · תינוק אחד</button>
+    ${S.view==='board'?(S.ended?`<button class="hbtn" data-a="toEnd" style="color:var(--ok)">${ic('check')} המשמרת נמסרה ${S.endedAt}</button>`:`<button class="hbtn" data-a="toEnd">${ic('clip')} סיום משמרת</button>`):`<button class="hbtn" data-a="toBoard">חזרה ללוח</button>`}
+    <span class="user"><span class="av">ר</span>רייצ'ל · מדריכה</span>`;
+  let b='';
+  if(!S.online)b+=`<div class="banner warn">${ic('cloudoff')}<span><b>אין חיבור למערכת הקלינית.</b> אפשר להמשיך לתעד כרגיל. הרשומות נשמרות בעמדה ויעלו אוטומטית כשהחיבור יחזור. אין צורך בדף נייר.<br><b>הלוח מעודכן נכון ל-${hm(S.offAt)}.</b> רישומים מעמדות אחרות יופיעו כשהחיבור יחזור.</span></div>`;
+  if(S.clin)b+=`<div class="banner clin">${ic('alert')}<span><b>מידע קליני גלוי על המסך.</b> ודאי שאין אמהות ליד העמדה. המידע יוסתר אוטומטית בעוד ${S.clinLeft} שניות.</span><span class="sp"></span><button class="hbtn" data-a="clin">הסתרה עכשיו</button></div>`;
+  $('#banners').innerHTML=b;
+  $('#pNet').innerHTML=S.online?'ניתוק מהמערכת <small>Citrix לא זמין</small>':'החיבור חוזר <small>סנכרון הרשומות</small>';
+  $('#pNet').classList.toggle('on',!S.online);
+  $('#pReq').disabled=!Object.values(S.req).some(r=>r.state!=='approved');
+  $('#pTheme').classList.toggle('on',S.day);
+  $('#screen').classList.toggle('day',S.day);
+}
+
+/* ---------- board ---------- */
+function nextDue(b){
+  if(!b.plan.every)return {txt:'לפי דרישה',cls:''};
+  const lf=last(b.id,['feed']);if(!lf)return {txt:'—',cls:''};
+  const due=lf.k+b.plan.every,d=due-S.now;
+  if(d<0)return {txt:hm(due),sub:`משוער · עבר לפני ${span(-d)}`,cls:'due-late'};
+  return {txt:hm(due),sub:`משוער · בעוד ${span(d)}`,cls:d<=20?'due-soon':''};
+}
+function row(b){
+  const lf=last(b.id,['feed']),ld=last(b.id,['diaper']),ls=last(b.id,['sleep','wake']),nd=nextDue(b);
+  const pend=S.logs.some(l=>l.b===b.id&&!l.synced);
+  const r=S.req[b.id];
+  const asleep=ls&&ls.type==='sleep';
+  const clin=S.clin?`<td class="clin"><span class="loc" style="color:var(--${b.clin.riskC});border-color:var(--${b.clin.riskC})">סיכון ${b.clin.risk}</span></td><td class="clin">${b.clin.weight}</td><td class="clin">${b.clin.dx}</td>`:'';
+  return `<tr class="${S.sel===b.id?'sel':''}">
+    <td><button class="bname" data-a="open" data-b="${b.id}" data-v="feed"><b>${b.name}</b><span>חדר ${b.room} · אמא: ${b.mom} · ${b.age}</span>${pend?'<span class="pending">ממתין לסנכרון</span>':''}</button></td>
+    ${clin}
+    <td><span class="loc ${b.where==='mom'?'mom':''}">${b.where==='mom'?'בחדר עם האם':'בתינוקייה'}</span></td>
+    <td><div class="cell">${lf?`<b>${hm(lf.k)}</b><span>${feedTxt(lf)} · ${ago(lf.k)}</span>`:'<span>—</span>'}
+      ${r?`<span class="req ${r.state==='approved'?'ok':''}">${r.state==='approved'?`${ic('check')} הכמות עודכנה ל-${r.amount} מ"ל`:`${ic('send')} בקשת כמות נשלחה ${hm(r.k)} · ${r.state==='seen'?'נראתה ✓✓':'נשלחה ✓'}`}</span>`:''}</div></td>
+    <td><div class="cell"><b class="${nd.cls}">${nd.txt}</b>${nd.sub?`<span class="${nd.cls}">${nd.sub}</span>`:''}</div></td>
+    <td><div class="cell">${ld?`<b>${hm(ld.k)}</b><span>${ld.pee&&ld.poo?'שתן וצואה':ld.poo?'צואה':'שתן'}</span>`:'<span>—</span>'}</div></td>
+    <td><div class="cell">${ls?`<b>${asleep?g(b,'ישן','ישנה'):g(b,'ער','ערה')}</b><span>מאז ${hm(ls.k)}</span>`:'<span>—</span>'}</div></td>
+    <td><div class="qa">
+      <button class="qbtn" data-a="open" data-b="${b.id}" data-v="feed">${ic('bottle')}האכלה</button>
+      <button class="qbtn" data-a="open" data-b="${b.id}" data-v="diaper">${ic('diaper')}החתלה</button>
+      <button class="qbtn alt" data-a="open" data-b="${b.id}" data-v="sleep">${ic(asleep?'wake':'moon')}${asleep?g(b,'התעורר','התעוררה'):g(b,'נרדם','נרדמה')}</button>
+      <button class="qbtn alt more" data-a="open" data-b="${b.id}" data-v="bath" aria-label="עוד: רחצה והערה">עוד</button>
+    </div></td></tr>`;
+}
+function vBoard(){
+  const clinH=S.clin?'<th class="clin">סטטוס</th><th class="clin">משקל</th><th class="clin">אבחנה</th>':'';
+  return `<section class="board">
+    <div class="bhead"><h1>כל התינוקות במשמרת</h1><span>${BABIES.length} תינוקות · ${BABIES.filter(b=>b.where==='nursery').length} בתינוקייה · ${BABIES.filter(b=>b.where==='mom').length} בחדר עם האם</span></div>
+    <table class="tb"><thead><tr><th>תינוק/ת</th>${clinH}<th>איפה</th><th>האכלה אחרונה</th><th>האכלה הבאה</th><th>החתלה אחרונה</th><th>שינה</th><th>תיעוד מהיר</th></tr></thead>
+    <tbody>${BABIES.map(row).join('')}</tbody></table>
+    ${S.clin?'':`<div class="privacy">${ic('eyeoff')} סטטוס סיכון, משקל ואבחנה מוסתרים כברירת מחדל, כי העמדה נמצאת בתינוקייה ואמהות עוברות לידה.</div>`}
+  </section><aside class="drawer ${S.sel?'open':''}" id="drawer" aria-label="תיעוד">${S.sel?drawer():''}</aside>`;
+}
+
+/* ---------- drawer: quick logging + this baby's night ---------- */
+function defForm(b,act){
+  const p=b.plan;
+  return {act,kind:p.kind,amount:p.amount||90,dur:15,when:0,other:false,otherT:'',pee:1,poo:0,sleep:(last(b.id,['sleep','wake'])||{}).type==='sleep'?'wake':'sleep',note:''};
+}
+function drawer(){
+  const b=baby(S.sel),f=S.form;
+  const chip=(label,on,a,v,small='')=>`<button class="chip ${on?'on':''}" aria-pressed="${on}" data-a="${a}" data-v="${v}">${label}${small?`<small>${small}</small>`:''}</button>`;
+  const tabs=[['feed','bottle','האכלה'],['diaper','diaper','החתלה'],['sleep','moon','שינה'],['bath','bath','רחצה'],['note','note','הערה']];
+  let h=`<div class="dw"><div class="dw-h"><div style="flex:1"><h2>${b.name}</h2><div class="sub">חדר ${b.room} · אמא: ${b.mom} · ${b.age}</div></div>
+    <button class="hbtn mom" data-a="momOpen" data-b="${b.id}">${ic('heart')} הצגה לאם</button><button class="iconbtn" data-a="close" aria-label="סגירה">${ic('x')}</button></div>
+    <div class="tabs" role="tablist">${tabs.map(([a,i,l])=>`<button class="tab ${f.act===a?'on':''}" role="tab" aria-selected="${f.act===a}" data-a="act" data-v="${a}">${ic(i)}${l}</button>`).join('')}</div>`;
+  if(f.act==='feed'){
+    h+=`<div class="fld"><span class="lab">מה ${g(b,'אכל','אכלה')}</span><div class="chips">${Object.entries(KIND).map(([k,l])=>chip(l,f.kind===k,'kind',k)).join('')}</div></div>`;
+    if(f.kind==='nursing')h+=`<div class="fld"><span class="lab">כמה זמן</span><div class="chips">${[10,15,20,30].map(v=>chip(v+' דק׳',f.dur===v,'dur',v)).join('')}</div></div>`;
+    else{
+      const p=b.plan.amount||90,opts=[p-30,p,p+30].filter(v=>v>0);
+      h+=`<div class="fld"><span class="lab">כמות</span><div class="chips">${opts.map(v=>chip(v+' מ"ל',f.amount===v,'amount',v,v===p?' מתוכנן':'')).join('')}<input class="tinput ${f.err?.in==='amount'?'bad':''}" type="number" inputmode="numeric" min="5" max="250" step="5" aria-label="כמות אחרת במ״ל" placeholder="אחר" data-in="amount" value="${opts.includes(f.amount)?'':f.amount}"></div>${f.err?.in==='amount'?`<span class="err" role="alert">${ic('alert')}${f.err.msg}</span>`:''}
+        <span class="plan">מתוכנן: ${b.plan.amount} מ"ל כל ${b.plan.every/60} שעות · עודכן ${b.plan.set} על ידי ${b.plan.by}</span></div>`;
+    }
+  }
+  if(f.act==='diaper')h+=`<div class="fld"><span class="lab">מה היה בחיתול</span><div class="chips">${chip('שתן',f.pee&&!f.poo,'diap','pee')}${chip('צואה',!f.pee&&f.poo,'diap','poo')}${chip('שתן וצואה',f.pee&&f.poo,'diap','both')}</div></div>`;
+  if(f.act==='sleep')h+=`<div class="fld"><span class="lab">מה קרה</span><div class="chips">${chip(g(b,'נרדם','נרדמה'),f.sleep==='sleep','sleepT','sleep')}${chip(g(b,'התעורר','התעוררה'),f.sleep==='wake','sleepT','wake')}</div></div>`;
+  if(f.act==='note')h+=`<div class="fld"><label for="noteIn">הערה למשמרת</label><textarea id="noteIn" class="tinput" data-in="note" placeholder="למשל: נרגע רק על הידיים">${f.note}</textarea></div>`;
+  h+=`<div class="fld"><span class="lab">מתי</span><div class="chips">${chip('עכשיו',!f.other&&f.when===0,'when',0,hm(S.now))}${chip('לפני 15 דק׳',!f.other&&f.when===15,'when',15,hm(S.now-15))}${chip('לפני 30 דק׳',!f.other&&f.when===30,'when',30,hm(S.now-30))}${chip('שעה אחרת',f.other,'whenOther',1)}${f.other?`<input class="tinput ${f.err?.in==='otherT'?'bad':''}" type="text" inputmode="numeric" maxlength="5" placeholder="00:45" aria-label="שעת האירוע, שעות ודקות" data-in="otherT" value="${f.otherT||hm(S.now-45)}">`:''}</div>${f.err?.in==='otherT'?`<span class="err" role="alert">${ic('alert')}${f.err.msg}</span>`:''}</div>`;
+  h+=`<button class="save" data-a="save">${ic('check')} שמירה</button>`;
+  if(f.act==='feed'&&f.kind!=='nursing'){
+    const r=S.req[b.id];
+    h+=r?`<div class="reqstate">${ic(r.state==='approved'?'check':'send')}${r.state==='approved'?`הכמות עודכנה ל-${r.amount} מ"ל`:`בקשה להעלות ל-${r.amount} מ"ל נשלחה ב-${hm(r.k)} · ${r.state==='seen'?'נראתה ✓✓':'נשלחה ✓'}`}</div>`
+      :`<button class="reqbtn" data-a="reqOpen">${ic('send')} ${g(b,'עדיין רעב','עדיין רעבה')}? בקשת עדכון כמות</button>`;
+  }
+  const L=logsOf(b.id);
+  h+=`<div class="sec">הלילה של ${b.name}<span>מתחילת המשמרת · ${L.filter(l=>l.k>=SHIFT_START).length} רשומות</span></div><ul class="tl">`;
+  h+=L.map(l=>`<li class="${l.k<SHIFT_START?'prev':''}"><span class="t">${hm(l.k)}</span><span class="w">${entryFor(b,l)}${l.note&&l.type!=='note'?` · ${l.note}`:''}<br><span class="by">${l.by}${l.synced?'':' · ממתין לסנכרון'}</span></span>${l.k>=SHIFT_START?`<button class="del" data-a="del" data-v="${l.id}">מחיקה</button>`:''}</li>`).join('');
+  return h+'</ul></div>';
+}
+
+/* ---------- end of shift ---------- */
+function openDups(){
+  return BABIES.flatMap(b=>{
+    const L=logsOf(b.id).filter(l=>l.k>=SHIFT_START&&l.type==='feed');
+    return L.slice(0,-1).map((l,i)=>({b,late:l,early:L[i+1]})).filter(x=>x.late.k-x.early.k<=5&&!S.notes['dup_'+x.late.id]);
+  });
+}
+function missing(){
+  const d=openDups(),m=[];
+  if(!S.attEnd)m.push('נוכחות');
+  if(d.length)m.push(d.length===1?`כפילות אחת אצל ${d[0].b.name}`:`${d.length} כפילויות`);
+  return m;
+}
+function vEnd(){
+  const flags=[],dups=openDups();
+  const pend=S.logs.filter(l=>!l.synced).length;
+  if(pend)flags.push({t:`${pend} רשומות עדיין שמורות רק בעמדה`,d:'הן יעלו אוטומטית כשהחיבור יחזור. הסיכום יישלח עם הרשומות.',ok:false});
+  for(const {b,late,early} of dups)flags.push({t:`${b.name}: שתי האכלות בהפרש ${late.k-early.k} דק׳ (${hm(early.k)}, ${hm(late.k)})`,d:`נרשמו על ידי ${early.by} ו${late.by} משתי עמדות שלא היו מסונכרנות. זו אותה האכלה?`,dup:late.id});
+  for(const b of BABIES){
+    const r=S.req[b.id];if(r&&r.state!=='approved')flags.push({t:`${b.name}: בקשת עדכון כמות עדיין פתוחה`,d:`נשלחה ב-${hm(r.k)} לאחות האחראית. תועבר למשמרת הבוקר.`});
+  }
+  if(!flags.length)flags.push({t:'הכול נראה תקין',d:'אין רשומות כפולות ואין בקשות פתוחות.',ok:true});
+  const rows=BABIES.map(b=>{
+    const L=logsOf(b.id).filter(l=>l.k>=SHIFT_START);
+    const feeds=L.filter(l=>l.type==='feed'),ml=feeds.reduce((a,l)=>a+(l.amount||0),0);
+    return `<tr><td><b>${b.name}</b><br><span style="color:var(--muted)">חדר ${b.room}</span></td><td>${feeds.length}${ml?` · ${ml} מ"ל`:''}</td><td>${L.filter(l=>l.type==='diaper').length}</td><td>${feeds.length?hm(feeds[0].k):'—'}</td><td><input aria-label="הערה למסירה על ${b.name}" placeholder="הערה למשמרת הבוקר (לא חובה)" data-note="${b.id}" value="${S.notes[b.id]||''}"></td></tr>`;
+  }).join('');
+  return `<section class="end">
+    <div class="card" style="grid-column:2;grid-row:1 / span 2"><h2><span class="num ${S.ended?'done':''}">${S.ended?'✓':'3'}</span>סיכום למסירת המשמרת</h2>
+      <p style="color:var(--muted)">הסיכום נבנה מהתיעוד של הלילה. האחות האחראית ומשמרת הבוקר יראו אותו במערכת, בלי לקרוא מדף.</p>
+      <table class="sum"><thead><tr><th>תינוק/ת</th><th>האכלות</th><th>החתלות</th><th>האכלה אחרונה</th><th>הערה למסירה</th></tr></thead><tbody>${rows}</tbody></table>
+      ${S.ended?`<div class="flag ok">${ic('check')}<span class="w"><b>הסיכום נשלח ב-${S.endedAt}.</b> האחות האחראית ומשמרת הבוקר רואות אותו עכשיו במערכת. חוזרים ללוח הראשי…</span></div>`
+        :missing().length?`<button class="save blocked" data-a="sendSum">${ic('alert')} חסר: ${missing().join(' · ')}</button><p style="color:var(--muted)">לחיצה תוביל לצעד הפתוח. אחריו אפשר לשלוח.</p>`
+        :`<button class="save" data-a="sendSum">${ic('send')} שליחת הסיכום ומסירת המשמרת</button>`}
+    </div>
+    <div class="card" id="cAtt" style="grid-column:1"><h2><span class="num ${S.attEnd?'done':''}">${S.attEnd?'✓':'1'}</span>נוכחות סוף משמרת</h2>
+      ${S.attEnd?`<p>נרשמה ב-${S.attEnd}: ${S.absent.length?`${BABIES.length-S.absent.length} מתוך ${BABIES.length} נוכחים. לא ביחידה: ${S.absent.join(', ')}.`:`כל ${BABIES.length} התינוקות נוכחים.`}</p>`:`<p style="color:var(--muted)">בתחילת המשמרת נרשמו ${BABIES.length} תינוקות ב-${S.attStart}.</p><button class="save" data-a="attEnd">${ic('users')} כל ${BABIES.length} התינוקות נוכחים</button><button class="link" data-a="attendance">יש תינוק שלא נמצא ביחידה</button>`}
+    </div>
+    <div class="card" id="cChk" style="grid-column:1"><h2><span class="num ${dups.length?'':'done'}">${dups.length?'2':'✓'}</span>בדיקה לפני מסירה</h2>
+      ${flags.map(fl=>`<div class="flag ${fl.ok?'ok':''}">${ic(fl.ok?'check':'flag')}<span class="w"><b>${fl.t}</b><br>${fl.d}</span>${fl.dup?`<span class="acts"><button class="mini" data-a="dupDel" data-v="${fl.dup}">מחיקת הכפולה</button><button class="mini" data-a="dupKeep" data-v="${fl.dup}">שתיהן נכונות</button></span>`:''}</div>`).join('')}
+    </div>
+  </section>`;
+}
+
+/* ---------- mother view ---------- */
+function renderMother(){
+  const m=$('#mother');
+  if(!S.mother){m.classList.remove('show');m.innerHTML='';return}
+  if(S.idle){m.innerHTML=`<div class="idle"><h1>התצוגה הסתיימה</h1><span>לשאלות אפשר לפנות לצוות התינוקייה</span><button class="hbtn" data-a="momClose">${ic('users')} כניסת צוות</button></div>`;m.classList.add('show');return}
+  const b=baby(S.mother),L=logsOf(b.id).filter(l=>l.k>=-240&&l.type!=='note');
+  const feeds=L.filter(l=>l.type==='feed'&&l.k>=SHIFT_START),ml=feeds.reduce((a,l)=>a+(l.amount||0),0);
+  const ls=last(b.id,['sleep','wake']);
+  const icn={feed:'bottle',diaper:'diaper',sleep:'moon',wake:'wake',bath:'bath'};
+  m.innerHTML=`<div class="mh"><span class="badge">${ic('heart')} תצוגה לאם · ${b.name}</span><span style="font-size:20px;color:var(--muted)">מוצגים רק הנתונים של ${b.name}. אין כאן מידע על האם.</span><span class="sp" style="flex:1"></span><button class="hbtn" data-a="momClose">${ic('users')} יציאה לצוות בלבד</button></div>
+    <div class="mb"><div><h1>הלילה של ${b.name}</h1><p class="lead">עודכן ב-${hm(S.now)} · התיעוד של צוות התינוקייה</p>
+      <div class="stats"><div class="stat"><b>${feeds.length?hm(feeds[0].k):'—'}</b><span>${g(b,'אכל','אכלה')} לאחרונה${feeds[0]?` · ${feeds[0].kind==='nursing'?'הנקה':feeds[0].amount+' מ"ל'}`:''}</span></div>
+      <div class="stat"><b>${ls?hm(ls.k):'—'}</b><span>${ls?(ls.type==='sleep'?g(b,'נרדם','נרדמה'):g(b,'התעורר','התעוררה')):'שינה'}</span></div>
+      <div class="stat"><b>${feeds.length}</b><span>${feeds.length===1?'האכלה':'האכלות'} מאז 23:00</span></div>
+      <div class="stat"><b>${ml?ml+' מ"ל':'—'}</b><span>סה"כ הלילה</span></div></div></div>
+      <div class="mtl"><h2>מה קרה הלילה</h2><ul>${L.map(l=>`<li><b>${hm(l.k)}</b><span class="em">${ic(icn[l.type]||'note')}</span><span>${entryFor(b,l).replace('החתלה · ','החתלה, ')}</span></li>`).join('')}</ul></div></div>`;
+  m.classList.add('show');
+}
+
+/* ---------- render / helpers ---------- */
+function render(){
+  renderHeader();
+  const main=$('#main');const top=main.querySelector('.board,.end')?.scrollTop||0;const dTop=$('.dw')?.scrollTop||0;
+  main.innerHTML=S.view==='board'?vBoard():vEnd();
+  const bd=main.querySelector('.board,.end');if(bd)bd.scrollTop=top;
+  const dw=$('.dw');if(dw)dw.scrollTop=dTop;
+  renderMother();
+}
+let tt;
+function toast(msg,undo){
+  const t=$('#toast');t.innerHTML=`<span>${msg}</span>${undo?`<button data-a="undo">ביטול</button>`:''}`;
+  t.classList.add('show');S.undo=undo||null;clearTimeout(tt);tt=setTimeout(()=>{t.classList.remove('show');S.undo=null},undo?8000:3600);
+}
+function hideToast(){clearTimeout(tt);S.undo=null;$('#toast').classList.remove('show')}
+function openModal(h){$('#modal').innerHTML=h;$('#scrim').classList.add('show')}
+function closeModal(){$('#scrim').classList.remove('show')}
+let clinTimer,endT,idleT;
+function armIdle(){clearTimeout(idleT);if(S.mother&&!S.idle)idleT=setTimeout(()=>{closeModal();S.idle=true;render()},120000)}
+/* prototype: any 4 digits work; the real system checks the staff member's personal code */
+function renderExit(){
+  openModal(`<h2>יציאה מהתצוגה לאם</h2><p style="color:var(--muted)">היציאה פותחת את הלוח של כל התינוקות, ולכן היא לצוות בלבד.</p><div class="swipe">${ic('clip')} העבירי את כרטיס העובד בקורא שליד המסך</div><p style="text-align:center;color:var(--muted)">או קוד אישי, 4 ספרות</p><div class="dots">${[0,1,2,3].map(i=>`<i class="${i<S.code.length?'on':''}"></i>`).join('')}</div><div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-a="codeKey" data-v="${n}">${n}</button>`).join('')}<span></span><button data-a="codeKey" data-v="0">0</button><button data-a="codeKey" data-v="x" aria-label="מחיקת ספרה">⌫</button></div><button class="ghost" data-a="closeModal">חזרה לתצוגה</button>`);
+}
+function stopClin(){S.clin=false;clearInterval(clinTimer)}
+
+const ACT={
+  open(b){const id=b.dataset.b,a=b.dataset.v;S.sel=id;S.form=defForm(baby(id),a);render()},
+  close(){S.sel=null;render()},
+  act(b){S.form=defForm(baby(S.sel),b.dataset.v);render()},
+  kind(b){S.form.kind=b.dataset.v;render()},
+  amount(b){S.form.amount=+b.dataset.v;render()},
+  dur(b){S.form.dur=+b.dataset.v;render()},
+  when(b){S.form.when=+b.dataset.v;S.form.other=false;render()},
+  whenOther(){S.form.other=true;S.form.otherT=S.form.otherT||hm(S.now-45);render()},
+  diap(b){const v=b.dataset.v;S.form.pee=v!=='poo'?1:0;S.form.poo=v!=='pee'?1:0;render()},
+  sleepT(b){S.form.sleep=b.dataset.v;render()},
+  save(btn){
+    const b=baby(S.sel),f=S.form,ok=btn?.dataset?.ok||'';f.err=null;
+    const fail=(field,msg)=>{f.err={in:field,msg};render();const i=$(`[data-in="${field}"]`);if(i){i.focus();i.select()}};
+    let k=S.now-f.when;
+    if(f.other){if(!/^([01]?\d|2[0-3]):[0-5]\d$/.test(f.otherT||'')){fail('otherT','כתבי שעה בפורמט 00:45');return}const v=toK(f.otherT);if(v>S.now){fail('otherT','השעה הזו עוד לא הגיעה. כתבי שעה שכבר עברה.');return}k=v}
+    const e={id:'e'+(++eid),b:b.id,k,by:'רייצ\'ל',synced:S.online};
+    if(f.act==='feed')Object.assign(e,{type:'feed',kind:f.kind},f.kind==='nursing'?{dur:f.dur}:{amount:f.amount});
+    else if(f.act==='diaper')Object.assign(e,{type:'diaper',pee:f.pee,poo:f.poo});
+    else if(f.act==='sleep')Object.assign(e,{type:f.sleep});
+    else if(f.act==='bath')Object.assign(e,{type:'bath'});
+    else{if(!f.note.trim()){toast('כתבי הערה לפני השמירה');return}Object.assign(e,{type:'note',note:f.note.trim()})}
+    if(e.type==='feed'&&e.kind!=='nursing'){
+      const p=b.plan.amount;
+      if(e.amount>250){fail('amount',`${e.amount} מ"ל זה מעל המותר להאכלה אחת (250). בדקי את המספר.`);return}
+      if(p&&!ok&&(e.amount>=p*1.8||e.amount<=p/3)){
+        openModal(`<h2>${e.amount} מ"ל זו הכמות הנכונה?</h2><p>הכמות המתוכננת ל${b.name} היא ${p} מ"ל.</p><div class="row2"><button class="save" data-a="closeModal">תיקון הכמות</button><button class="ghost" data-a="save" data-ok="amount">כן, לשמור ${e.amount} מ"ל</button></div>`);return}
+    }
+    let twin=null;
+    if(e.type==='feed'){
+      twin=logsOf(b.id).find(l=>l.type==='feed'&&Math.abs(l.k-e.k)<=30);
+      if(twin&&ok!=='twin'){
+        openModal(`<h2>זו אותה האכלה?</h2><p style="font-size:21px">${twin.by==='רייצ\'ל'?'כבר רשמת':twin.by+' כבר רשמה'} ש${b.name} ${g(b,'אכל','אכלה')} <b>${feedTxt(twin)}</b> ב-<b>${hm(twin.k)}</b>.</p><p style="color:var(--muted)">הרישום שלך: ${feedTxt(e)} ב-${hm(e.k)}.</p><div class="row2"><button class="save" data-a="twinSkip">כן, לא לשמור שוב</button><button class="ghost" data-a="save" data-ok="twin">לא, זו האכלה נוספת</button></div>`);return}
+    }
+    closeModal();
+    S.logs.push(e);
+    if(twin)S.notes['dup_'+(twin.k>e.k?twin:e).id]=1;
+    const saved=`נשמר: ${b.name} · ${entryFor(b,e)} · ${hm(k)}${S.online?'':' · שמור בעמדה'}`;
+    S.form=defForm(b,f.act);render();
+    toast(saved,()=>{S.logs=S.logs.filter(l=>l!==e);render();toast('הרישום בוטל')});
+  },
+  twinSkip(){closeModal();S.sel=null;render();toast('לא נשמר רישום כפול. הרישום הקיים נשאר.')},
+  del(b){const e=S.logs.find(l=>l.id===b.dataset.v);S.logs=S.logs.filter(l=>l!==e);render();toast(`נמחק: ${entryFor(baby(e.b),e)} · ${hm(e.k)}`,()=>{S.logs.push(e);render();toast('הרישום שוחזר')})},
+  undo(){const u=S.undo;S.undo=null;$('#toast').classList.remove('show');if(u)u()},
+  reqOpen(){
+    const b=baby(S.sel);S.reqForm={signs:['finished','cry'],amount:0};
+    renderReq();
+  },
+  reqSign(b){const s=S.reqForm.signs,v=b.dataset.v;S.reqForm.signs=s.includes(v)?s.filter(x=>x!==v):[...s,v];renderReq()},
+  reqAmt(b){S.reqForm.amount=+b.dataset.v;renderReq()},
+  reqSend(){
+    if(!S.reqForm.amount){toast('בחרי את הכמות שאת מציעה');return}
+    const id=S.sel;S.req[id]={k:S.now,amount:S.reqForm.amount,state:'sent'};closeModal();render();
+    toast(`הבקשה נשלחה לאחות האחראית (דפנה) ולדיאטנית. תראי כאן כשתיקרא.`);
+    setTimeout(()=>{if(S.req[id]&&S.req[id].state==='sent'){S.req[id].state='seen';render()}},5000);
+  },
+  approveReq(){
+    const id=Object.keys(S.req).find(k=>S.req[k].state!=='approved');if(!id)return;
+    const r=S.req[id],b=baby(id);r.state='approved';b.plan.amount=r.amount;b.plan.set='4.12';b.plan.by='דפנה (אחות אחראית)';
+    if(S.sel===id)S.form=defForm(b,S.form.act);render();toast(`דפנה אישרה: ${b.name} יקבל ${r.amount} מ"ל מעכשיו. הדיאטנית תאשר בבוקר.`);
+  },
+  closeModal,
+  clin(){
+    if(S.clin){stopClin();render();return}
+    S.clin=true;S.clinLeft=30;render();
+    clearInterval(clinTimer);clinTimer=setInterval(()=>{S.clinLeft--;if(S.clinLeft<=0){stopClin();render()}else renderHeader(),updClinBanner()},1000);
+  },
+  momPick(){openModal(`<h2>תצוגה לאם: איזה תינוק להציג?</h2><p style="color:var(--muted)">המסך יציג רק את הנתונים של התינוק שתבחרי, בגופן גדול. מידע על האם ועל שאר התינוקות לא יופיע.</p><div class="chips">${BABIES.map(b=>`<button class="chip" data-a="momOpen" data-b="${b.id}">${b.name}<small>אמא: ${b.mom}</small></button>`).join('')}</div><button class="ghost" data-a="closeModal">ביטול</button>`)},
+  momOpen(b){closeModal();hideToast();stopClin();S.mother=b.dataset.b;S.idle=false;render();armIdle()},
+  momClose(){S.code='';renderExit()},
+  codeKey(b){const v=b.dataset.v;S.code=v==='x'?S.code.slice(0,-1):S.code+v;if(S.code.length===4)ACT.staffOut();else renderExit()},
+  staffOut(){if(!S.mother)return;clearTimeout(idleT);closeModal();S.mother=null;S.idle=false;S.code='';render()},
+  attendance(){openModal(`<h2>נוכחות ${S.view==='end'?'סוף':'תחילת'} משמרת</h2><p style="color:var(--muted)">כולם מסומנים כנוכחים. בטלי את הסימון רק למי שלא נמצא ביחידה.</p><div class="checks">${BABIES.map(b=>`<button class="check on" data-a="attTog" data-n="${b.name}">${'<span class="box">'+ic('check')+'</span>'}${b.name} · חדר ${b.room}</button>`).join('')}</div><div class="row2"><button class="save" data-a="attSave">שמירת הנוכחות</button><button class="ghost" data-a="closeModal">ביטול</button></div>`)},
+  attTog(b){b.classList.toggle('on')},
+  attSave(){const n=document.querySelectorAll('#modal .check.on').length;S.absent=[...document.querySelectorAll('#modal .check:not(.on)')].map(x=>x.dataset.n);closeModal();if(S.view==='end')S.attEnd=hm(S.now);else S.attStart=hm(S.now);render();toast(`הנוכחות נשמרה: ${n} מתוך ${BABIES.length} תינוקות`)},
+  attEnd(){S.absent=[];S.attEnd=hm(S.now);render();toast(`נוכחות סוף משמרת נרשמה: ${BABIES.length}/${BABIES.length}`)},
+  toggleNet(){
+    S.online=!S.online;if(!S.online)S.offAt=S.now;
+    if(S.online){const p=S.logs.filter(l=>!l.synced);p.forEach(l=>l.synced=true);render();toast(p.length?`החיבור חזר · ${p.length===1?'רשומה אחת עלתה':p.length+' רשומות עלו'} למערכת`:'החיבור חזר')}
+    else{render();toast('אין חיבור למערכת. ממשיכים לתעד, והכול נשמר בעמדה.')}
+  },
+  toEnd(){if(S.now<toK('06:50')){simulateNight();S.now=toK('06:50')}S.view='end';S.sel=null;stopClin();render()},
+  toBoard(){S.view='board';render()},
+  sendSum(){
+    if(missing().length){const c=$(S.attEnd?'#cChk':'#cAtt');c.classList.add('missing');c.scrollIntoView({block:'nearest'});c.querySelector('button')?.focus();return}
+    hideToast();S.ended=true;S.endedAt=hm(S.now);render();
+    clearTimeout(endT);endT=setTimeout(()=>{S.view='board';render();toast(`המשמרת נמסרה ב-${S.endedAt}. משמרת טובה!`)},3000)},
+  full(){
+    const on=!document.body.classList.contains('full');
+    document.body.classList.toggle('full',on);fit();
+    if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
+    if(!on&&document.fullscreenElement)document.exitFullscreen();
+  },
+  dupDel(b){const e=S.logs.find(l=>l.id===b.dataset.v);S.logs=S.logs.filter(l=>l!==e);render();toast('הרשומה הכפולה נמחקה',()=>{S.logs.push(e);render()})},
+  dupKeep(b){S.notes['dup_'+b.dataset.v]=1;render()},
+  theme(){S.day=!S.day;render()},
+  reset(){location.href=location.pathname}
+};
+function updClinBanner(){const t=$('#banners .banner.clin span');if(t)t.innerHTML=`<b>מידע קליני גלוי על המסך.</b> ודאי שאין אמהות ליד העמדה. המידע יוסתר אוטומטית בעוד ${S.clinLeft} שניות.`}
+function renderReq(){
+  const b=baby(S.sel),f=S.reqForm,lf=last(b.id,['feed']);
+  const sign=(v,l)=>`<button class="check ${f.signs.includes(v)?'on':''}" data-a="reqSign" data-v="${v}"><span class="box">${ic('check')}</span>${l}</button>`;
+  openModal(`<h2>בקשת עדכון כמות · ${b.name}</h2>
+    <p style="color:var(--muted)">הכמות המתוכננת: ${b.plan.amount} מ"ל כל ${b.plan.every/60} שעות. עודכנה ב-${b.plan.set} על ידי ${b.plan.by}. ${b.name} ${g(b,'בן','בת')} ${b.age}.</p>
+    <div class="fld"><span class="lab" style="font-weight:700;color:var(--muted)">מה ראית</span><div class="checks">
+      ${sign('finished',`${g(b,'סיים','סיימה')} את כל הבקבוק${lf?` (${hm(lf.k)}, ${lf.amount||''} מ"ל)`:''}`)}${sign('cry',g(b,'בוכה ומחפש עוד אחרי האכלה','בוכה ומחפשת עוד אחרי האכלה'))}${sign('early',g(b,'מתעורר רעב לפני הזמן','מתעוררת רעבה לפני הזמן'))}</div></div>
+    <div class="fld"><span class="lab" style="font-weight:700;color:var(--muted)">הכמות שאת מציעה</span><div class="chips">${[b.plan.amount+15,b.plan.amount+30,b.plan.amount+45].map(v=>`<button class="chip ${f.amount===v?'on':''}" data-a="reqAmt" data-v="${v}">${v} מ"ל</button>`).join('')}</div></div>
+    <p>הבקשה תגיע לאחות האחראית במשמרת (דפנה) ולדיאטנית. עד שתאושר, ${b.name} ${g(b,'ממשיך','ממשיכה')} לקבל את הכמות המתוכננת.</p>
+    <div class="row2"><button class="save" data-a="reqSend">${ic('send')} שליחת הבקשה</button><button class="ghost" data-a="closeModal">ביטול</button></div>`);
+}
+function simulateNight(){
+  const add=(b,t,type,x={})=>S.logs.push({id:'e'+(++eid),b,k:toK(t),type,by:'רייצ\'ל',synced:S.online,...x});
+  const amt=id=>baby(id).plan.amount;
+  add('yonatan','02:20','feed',{amount:amt('yonatan'),kind:'formula'});add('yonatan','02:22','feed',{amount:amt('yonatan'),kind:'formula',by:'אסנת'});
+  add('yonatan','02:40','diaper',{pee:1,poo:1});add('yonatan','02:55','sleep');
+  add('noam','03:10','diaper',{pee:1,poo:0});add('noam','04:15','feed',{amount:amt('noam'),kind:'formula'});add('noam','04:40','sleep');
+  add('ella','03:15','feed',{amount:60,kind:'breastmilk',by:'אסנת'});add('ella','03:20','diaper',{pee:1,poo:0,by:'אסנת'});add('ella','06:10','feed',{amount:60,kind:'breastmilk'});
+  add('mika','03:35','feed',{amount:90,kind:'breastmilk'});add('mika','03:40','diaper',{pee:1,poo:0});add('mika','04:00','sleep');add('mika','06:20','wake');
+  add('ariel','03:30','feed',{dur:20,kind:'nursing',note:'דווח על ידי האם'});add('ariel','06:00','feed',{dur:15,kind:'nursing',note:'דווח על ידי האם'});
+  add('yonatan','06:05','feed',{amount:amt('yonatan'),kind:'formula',by:'אסנת'});
+}
+
+document.addEventListener('pointerdown',armIdle);
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');
+  if(e.target.id==='scrim'){closeModal();return}
+  if(b&&ACT[b.dataset.a]){e.preventDefault();ACT[b.dataset.a](b)}
+});
+document.addEventListener('input',e=>{
+  if(e.target.dataset.note)S.notes[e.target.dataset.note]=e.target.value;
+  const k=e.target.dataset.in;if(!k)return;
+  if(k==='amount'){const v=+e.target.value;if(v>0)S.form.amount=v;document.querySelectorAll('.chip[data-a="amount"]').forEach(c=>c.classList.toggle('on',+c.dataset.v===v))}
+  else S.form[k]=e.target.value;
+  if(S.form.err?.in===k){S.form.err=null;e.target.classList.remove('bad');$('.err')?.remove()}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){if($('#scrim').classList.contains('show'))closeModal();else if(S.mother)ACT.momClose();else if(S.sel)ACT.close();else if(document.body.classList.contains('full'))ACT.full();return}
+  if(e.ctrlKey||e.metaKey||e.altKey||e.target.closest?.('input,textarea'))return;
+  /* e.code, not e.key: the station keyboard is often in Hebrew */
+  const k={KeyF:'full',KeyN:'toggleNet',KeyA:'approveReq',KeyE:'toEnd',KeyC:'staffOut'}[e.code];
+  if(S.mother&&k&&!['staffOut','full'].includes(k))return;
+  if(k){e.preventDefault();ACT[k]()}
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('full')){document.body.classList.remove('full');fit()}});
+
+function fit(){
+  const shot=document.body.classList.contains('shot');
+  const full=document.body.classList.contains('full');
+  const s=shot?1:full?Math.min(innerWidth/1920,innerHeight/1080):Math.min((innerWidth-32-24-330)/1944,(innerHeight-32)/1150,1);
+  document.documentElement.style.setProperty('--s',s);
+}
+addEventListener('resize',fit);
+
+/* ?demo=<state> opens a given screen directly (for static screenshots); ?shot=1 renders the bare 1920x1080 screen */
+const P=new URLSearchParams(location.search);
+if(P.has('shot'))document.body.classList.add('shot');
+fit();render();
+const open=(id,a)=>ACT.open({dataset:{b:id,v:a}});
+const DEMO={
+  feed:()=>{open('noam','feed');S.form.when=15;render()},
+  saved:()=>{open('noam','feed');S.form.when=15;render();ACT.save()},
+  other:()=>{open('ella','diaper');ACT.whenOther();S.form.pee=1;S.form.poo=1;render()},
+  request:()=>{open('noam','feed');ACT.save();ACT.reqOpen();S.reqForm.amount=120;renderReq();$('#toast').classList.remove('show')},
+  requested:()=>{open('noam','feed');ACT.save();ACT.reqOpen();S.reqForm.amount=120;ACT.reqSend();S.req.noam.state='seen';S.sel=null;render();$('#toast').classList.remove('show')},
+  clin:()=>{ACT.clin();clearInterval(clinTimer);S.clinLeft=24;render()},
+  momPick:()=>ACT.momPick(),
+  mother:()=>ACT.momOpen({dataset:{b:'mika'}}),
+  offline:()=>{ACT.toggleNet();open('yonatan','diaper');S.form.poo=1;render();ACT.save();$('#toast').classList.remove('show')},
+  twin:()=>{open('ella','feed');ACT.whenOther();S.form.otherT='00:20';ACT.save()},
+  amount:()=>{open('noam','feed');S.form.amount=900;ACT.save()},
+  exit:()=>{DEMO.mother();ACT.momClose()},
+  end:()=>ACT.toEnd(),
+  missing:()=>{ACT.toEnd();ACT.sendSum()},
+  ready:()=>{ACT.toEnd();ACT.attEnd();ACT.dupDel({dataset:{v:openDups()[0].late.id}});$('#toast').classList.remove('show')},
+  ended:()=>{ACT.toEnd();ACT.attEnd();ACT.dupDel({dataset:{v:S.logs.find(l=>l.b==='yonatan'&&hm(l.k)==='02:22').id}});ACT.sendSum();clearTimeout(endT);$('#toast').classList.remove('show')},
+  day:()=>{S.day=true;render()}
+};
+if(DEMO[P.get('demo')])DEMO[P.get('demo')]();
+</script>
+</body>
+</html>
